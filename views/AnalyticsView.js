@@ -7,7 +7,7 @@ google.charts.load("current", {
             googleChartsReady = true;
         });
 
-        const BASE_URL = "http://web.fc.utm.my/ttms/web_man_webservice_json.cgi";
+        const BASE_URL = "/api/ttms";
 
         
 const AnalyticsView = {

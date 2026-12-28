@@ -525,8 +525,7 @@ const DashboardView = {
 
                     console.log("Dashboard timetable: Fetching fresh data from TTMS.");
 
-                    const baseUrl =
-                        "http://web.fc.utm.my/ttms/web_man_webservice_json.cgi";
+                    const baseUrl = this.ajaxurl;
 
                     try {
 
