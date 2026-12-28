@@ -27,7 +27,7 @@ const DashboardView = {
                         totalVenues: 0
                     },
                     currentSemester: null,
-                    ajaxurl:"http://web.fc.utm.my/ttms/web_man_webservice_json.cgi",
+                    ajaxurl:"/api/ttms",
 
                     cacheDuration: 15 * 60 * 1000,
                 };

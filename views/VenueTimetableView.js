@@ -1,7 +1,7 @@
 import TimetableComponent from "../components/timetable-component.js";
         import VenueMonthlyCalendar from "../components/venue-monthly-calendar.js";
 
-        const TTMS_URL = "http://web.fc.utm.my/ttms/web_man_webservice_json.cgi";
+        const TTMS_URL = "/api/ttms";
         const FACULTY_CODE = "FSKSM";
 
         const TTMS_DAY_MAP = {

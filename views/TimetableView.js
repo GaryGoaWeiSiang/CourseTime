@@ -239,7 +239,7 @@ const TimetableView = {
                 this.timetableData = [];
 
                 const baseUrl =
-                    "http://web.fc.utm.my/ttms/web_man_webservice_json.cgi";
+                    "/api/ttms";
 
                 try {
                     // Step 1: Get the current academic semester

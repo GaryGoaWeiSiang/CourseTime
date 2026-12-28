@@ -1,7 +1,7 @@
 import TimetableComponent from "../components/timetable-component.js";
 
     const TTMS_URL =
-        "http://web.fc.utm.my/ttms/web_man_webservice_json.cgi";
+        "/api/ttms";
 
     const ADMIN_AUTH_URL =
         "http://web.fc.utm.my/ttms/auth-admin.php";
