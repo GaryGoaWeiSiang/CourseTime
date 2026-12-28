@@ -190,8 +190,8 @@ const LoginView = {
 
                         console.error("Admin Login Error:", error);
 
-                        this.errorMessage =
-                            "Unable to authenticate admin access. Please try again.";
+                        this.errorMessage = error.message ||
+                                            "Unable to authenticate admin access. Please try again.";
 
                     } finally {
 
@@ -202,6 +202,7 @@ const LoginView = {
 
                 async authenticateTTMSServiceAccount() {
                     const config = await ttmsAdminConfigPromise;
+
 
                     if (!config || !config.loginId || !config.password) {
                         throw new Error(
@@ -221,22 +222,51 @@ const LoginView = {
 
                     if (!response.ok) {
                         throw new Error(
-                            "Unable to authenticate TTMS service account."
+                            `TTMS authentication failed. HTTP ${response.status}`
                         );
                     }
 
-                    const data = await response.json();
+                    // Read response as text first.
+                    const responseText = await response.text();
 
-                    if (!data || !data[0] || !data[0].session_id) {
+                    console.log(
+                        "TTMS service account response length:",
+                        responseText.length
+                    );
+
+                    if (!responseText.trim()) {
                         throw new Error(
-                            "Invalid TTMS service account credentials."
+                            "TTMS service account authentication returned an empty response."
                         );
                     }
+
+                    let data;
+
+                    try {
+                        data = JSON.parse(responseText);
+                    } catch (error) {
+                        console.error("Invalid TTMS authentication JSON.");
+                        throw new Error(
+                            "TTMS service account returned an invalid JSON response."
+                        );
+                    }
+
+                    if (!Array.isArray(data) || !data[0] || !data[0].session_id) {
+                        throw new Error(
+                            "TTMS did not return a valid service account session."
+                        );
+                    }
+
+                    console.log("Normal TTMS session obtained successfully.");
 
                     return data[0];
                 },
 
                 async getAdminSessionId(normalSessionId) {
+                    if (!normalSessionId) {
+                        throw new Error("Normal TTMS session ID is missing.");
+                    }
+
                     const params = new URLSearchParams({
                         session_id: normalSessionId
                     });
@@ -247,16 +277,44 @@ const LoginView = {
                     );
 
                     if (!response.ok) {
-                        throw new Error("Unable to obtain admin session ID.");
+                        throw new Error(
+                            `Admin authentication failed. HTTP ${response.status}`
+                        );
                     }
 
-                    const data = await response.json();
+                    // Read response as text first.
+                    const responseText = await response.text();
 
-                    if (!data || !data[0] || !data[0].session_id) {
-                        throw new Error("TTMS did not return a valid admin session ID.");
+                    console.log(
+                        "Admin session response length:",
+                        responseText.length
+                    );
+
+                    if (!responseText.trim()) {
+                        throw new Error(
+                            "TTMS admin authentication returned an empty response."
+                        );
                     }
 
-                    // Return the admin session ID.
+                    let data;
+
+                    try {
+                        data = JSON.parse(responseText);
+                    } catch (error) {
+                        console.error("Invalid admin authentication JSON.");
+                        throw new Error(
+                            "TTMS admin authentication returned invalid JSON."
+                        );
+                    }
+
+                    if (!Array.isArray(data) || !data[0] || !data[0].session_id) {
+                        throw new Error(
+                            "TTMS did not return a valid admin session ID."
+                        );
+                    }
+
+                    console.log("Admin session obtained successfully.");
+
                     return data[0].session_id;
                 },
 
