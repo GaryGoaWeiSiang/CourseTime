@@ -19,7 +19,10 @@ const LoginView = {
                     loading: false,
                     errorMessage: "",
 
-                    ajaxurl: "/api/ttms",
+                    ajaxurl: window.location.hostname === "localhost" ||
+         window.location.hostname === "127.0.0.1"
+    ? "http://web.fc.utm.my/ttms/web_man_webservice_json.cgi"
+    : "/api/ttms",
                     iconPath: new URL("../resource/timetable_icon.png",import.meta.url).href,
 
                     // CourseTime admin login credentials

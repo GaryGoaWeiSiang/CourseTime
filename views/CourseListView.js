@@ -1,10 +1,16 @@
 import TimetableComponent from "../components/timetable-component.js";
 
     const TTMS_URL =
-        "/api/ttms";
+        window.location.hostname === "localhost" ||
+         window.location.hostname === "127.0.0.1"
+    ? "http://web.fc.utm.my/ttms/web_man_webservice_json.cgi"
+    : "/api/ttms";
 
     const ADMIN_AUTH_URL =
-        "http://web.fc.utm.my/ttms/auth-admin.php";
+    window.location.hostname === "localhost" ||
+         window.location.hostname === "127.0.0.1"
+    ? "http://web.fc.utm.my/ttms/auth-admin.php" :
+    "/api/admin-auth";
 
 
     
