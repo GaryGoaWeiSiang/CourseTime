@@ -312,37 +312,41 @@ const CourseListView = {
             // TTMS request helper
             // -------------------------------------------------
 
+            
             async fetchJSON(url, errorMessage) {
-
-                const response = await fetch(url);
-
-                if (!response.ok) {
-                    throw new Error(errorMessage);
-                }
-
-                const rawText = await response.text();
-
-                if (!rawText.trim()) {
-                    throw new Error(
-                        "TTMS returned an empty response. Please try again."
-                    );
-                }
-
-                let data;
+                console.log("Request URL:", url);
 
                 try {
-                    data = JSON.parse(rawText);
+                    const response = await fetch(url);
+                    const rawText = await response.text();
+
+                    console.log("HTTP Status:", response.status);
+                    console.log("Response Body:", rawText);
+
+                    if (!response.ok) {
+                        throw new Error(
+                            `${errorMessage} (HTTP ${response.status}): ${rawText}`
+                        );
+                    }
+
+                    if (!rawText.trim()) {
+                        throw new Error("TTMS returned an empty response.");
+                    }
+
+                    try {
+                        return JSON.parse(rawText);
+                    } catch (error) {
+                        throw new Error(
+                            "Invalid JSON response: " + rawText
+                        );
+                    }
+
                 } catch (error) {
-                    console.error("Invalid TTMS response:", rawText);
-
-                    throw new Error(
-                        "TTMS returned an invalid response."
-                    );
+                    console.error("TTMS request failed:", error);
+                    throw error;
                 }
-
-                return data;
-
             },
+
 
 
             // -------------------------------------------------
