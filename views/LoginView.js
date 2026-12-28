@@ -275,7 +275,10 @@ const LoginView = {
                     });
 
                     const response = await fetch(
-                        "http://web.fc.utm.my/ttms/auth-admin.php?" +
+                        window.location.hostname === "localhost" ||
+         window.location.hostname === "127.0.0.1"
+    ? "http://web.fc.utm.my/ttms/auth-admin.php" :
+    "/api/admin-auth" +
                         params.toString()
                     );
 
