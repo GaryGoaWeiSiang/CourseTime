@@ -274,12 +274,13 @@ const LoginView = {
                         session_id: normalSessionId
                     });
 
-                    const response = await fetch(
-                        window.location.hostname === "localhost" ||
+                    const adminAuthURL = window.location.hostname === "localhost" ||
          window.location.hostname === "127.0.0.1"
     ? "http://web.fc.utm.my/ttms/auth-admin.php" :
-    "/api/admin-auth" +
-                        params.toString()
+    "/api/admin-auth";
+
+                    const response = await fetch(
+                       `${adminAuthURL}?${params.toString()}`   
                     );
 
                     if (!response.ok) {
