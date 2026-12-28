@@ -1,0 +1,1434 @@
+
+/* ========================================
+   COURSETIME TIMETABLE
+======================================== */
+
+.ct-timetable {
+    --ct-primary: #800020;
+    --ct-primary-dark: #650019;
+    --ct-primary-light: #f8eef1;
+    --ct-accent: #ff9f35;
+
+    --ct-text: #333333;
+    --ct-muted: #6b7280;
+    --ct-border: #e5e7eb;
+    --ct-background: #f9fafb;
+    --ct-white: #ffffff;
+
+    width: 100%;
+    font-family: Arial, sans-serif;
+    color: var(--ct-text);
+    box-sizing: border-box;
+}
+
+.ct-timetable *,
+.ct-timetable *::before,
+.ct-timetable *::after {
+    box-sizing: border-box;
+}
+
+.ct-timetable button {
+    font-family: inherit;
+}
+
+/* ========================================
+   VIEW TABS
+======================================== */
+
+.ct-view-tabs {
+    display: flex;
+    gap: 8px;
+    padding: 5px;
+    margin: 15px 0 20px;
+    background: #f3f4f6;
+    border-radius: 10px;
+}
+
+.ct-view-tab {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: #555;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+}
+
+.ct-view-tab:hover {
+    color: var(--ct-primary);
+}
+
+.ct-view-tab.active {
+    background: var(--ct-white);
+    color: var(--ct-primary);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+}
+
+/* ========================================
+   DAILY VIEW
+======================================== */
+
+.ct-date-heading h2 {
+    margin: 10px 0 3px;
+    font-size: 23px;
+}
+
+.ct-date-heading p {
+    margin: 0;
+    color: var(--ct-muted);
+    font-size: 14px;
+}
+
+.ct-daily-heading h2 {
+    margin-bottom: 4px;
+    font-size: 24px;
+    font-weight: 600;
+}
+
+.ct-daily-heading p {
+    margin-top: 0;
+    color: #777;
+    font-size: 14px;
+}
+
+/* ========================================
+   DAY SELECTOR
+======================================== */
+
+.ct-day-selector {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 15px 0;
+    scrollbar-width: thin;
+}
+
+.ct-day-button {
+    flex: 1 0 0;
+    min-width: 38px;
+    padding: 10px 8px;
+    border: none;
+    border-radius: 8px;
+    background: #e5e7eb;
+    color: #374151;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+}
+
+.ct-day-button:hover {
+    background: var(--ct-primary-light);
+    color: var(--ct-primary);
+}
+
+.ct-day-button.active {
+    background: var(--ct-primary);
+    color: var(--ct-white);
+}
+
+/* ========================================
+   SUMMARY CARDS
+======================================== */
+
+.ct-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 10px 0 16px;
+}
+
+.ct-timetable .ct-summary-card {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 16px;
+    background: #f3f4f6;
+    border-radius: 10px;
+}
+
+.ct-summary-value {
+    font-size: 25px;
+    font-weight: bold;
+    color: #111827;
+}
+
+.ct-summary-label {
+    font-size: 13px;
+    color: var(--ct-muted);
+}
+
+/* ========================================
+   UPCOMING CLASS / BOOKING
+======================================== */
+
+.ct-next-class {
+    padding: 18px;
+    margin-bottom: 22px;
+    background: #f8eef1;
+    border-left: 5px solid var(--ct-primary);
+    border-radius: 10px;
+}
+
+.ct-next-label {
+    margin-bottom: 8px;
+    color: var(--ct-primary);
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+}
+
+.ct-next-class h3 {
+    margin: 0 0 5px;
+    font-size: 18px;
+    color: var(--ct-primary-dark);
+}
+
+.ct-next-class p {
+    margin: 0 0 12px;
+    color: #650019;
+}
+
+.ct-next-details {
+    margin-top: 5px;
+    font-size: 13px;
+    color: #650019;
+}
+
+.ct-no-next {
+    padding: 15px;
+    margin-bottom: 22px;
+    background: #f3f4f6;
+    border-radius: 10px;
+    color: var(--ct-muted);
+    text-align: center;
+}
+
+/* ========================================
+   DAILY CLASS / BOOKING LIST
+======================================== */
+
+.ct-section-heading {
+    margin: 20px 0 12px;
+    font-size: 18px;
+}
+
+.ct-daily-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.ct-timetable .ct-daily-card {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+
+    width: 100%;
+    min-width: 0;
+    padding: 15px;
+
+    border: none;
+    border-left: 5px solid;
+    border-radius: 9px;
+
+    text-align: left;
+    color: #1f2937;
+    cursor: pointer;
+
+    transition: filter 0.2s, transform 0.2s;
+}
+
+.ct-daily-card:hover {
+    filter: brightness(0.97);
+    transform: translateY(-1px);
+}
+
+.ct-card-main {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.ct-card-time {
+    margin-bottom: 4px;
+    font-size: 12px;
+    color: #4b5563;
+}
+
+.ct-card-title {
+    font-size: 16px;
+    font-weight: bold;
+    overflow-wrap: anywhere;
+}
+
+/* Course name in daily timetable cards */
+.ct-card-course-name {
+    display: block;
+    margin-top: 4px;
+    color: #4b5563;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.ct-card-name {
+    margin-top: 4px;
+    font-size: 14px;
+}
+
+.ct-card-details {
+    margin-top: 5px;
+    font-size: 12px;
+    color: #4b5563;
+    overflow-wrap: anywhere;
+}
+
+.ct-card-more {
+    align-self: flex-start;
+    margin-top: 2px;
+    color: #800020;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+/* ========================================
+   WEEKLY VIEW
+======================================== */
+
+.ct-weekly-description {
+    margin: 0 0 10px;
+    color: var(--ct-muted);
+    font-size: 14px;
+}
+
+.ct-weekly-view {
+    width: 100%;
+    overflow-x: auto;
+    scrollbar-width: thin;
+}
+
+.ct-weekly-view .ct-day-selector {
+    display: none;
+}
+
+/* ========================================
+   DESKTOP WEEKLY TIMETABLE
+======================================== */
+
+.ct-timetable-header {
+    display: grid;
+    grid-template-columns: 65px repeat(7, minmax(100px, 1fr));
+    min-width: 765px;
+}
+
+.ct-time-header,
+.ct-day-header {
+    padding: 12px 4px;
+    text-align: center;
+    font-weight: bold;
+    background: #f3f4f6;
+    border: 1px solid #ddd;
+}
+
+.ct-timetable-body {
+    display: grid;
+    grid-template-columns: 65px repeat(7, minmax(100px, 1fr));
+    min-width: 765px;
+}
+
+.ct-time-column {
+    min-width: 0;
+}
+
+.ct-time-slot {
+    height: 60px;
+    padding: 4px;
+    border-bottom: 1px solid #ddd;
+    text-align: right;
+    font-size: 12px;
+    color: #666;
+}
+
+.ct-day-column {
+    position: relative;
+    min-width: 0;
+    background: var(--ct-white);
+    border-left: 1px solid #ddd;
+}
+
+.ct-hour-slot {
+    height: 60px;
+    border-bottom: 1px solid #ddd;
+}
+
+/* ========================================
+   DESKTOP WEEKLY COURSE BLOCKS
+======================================== */
+
+.ct-timetable .ct-course-block {
+    position: absolute;
+    left: 3px;
+    right: 3px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 3px;
+
+    min-width: 0;
+    padding: 5px 6px;
+
+    border: none;
+    border-left: 4px solid;
+    border-radius: 5px;
+
+    overflow: hidden;
+    text-align: left;
+    color: #1f2937;
+
+    cursor: pointer;
+    transition: filter 0.2s;
+}
+
+.ct-timetable .ct-course-block:hover {
+    filter: brightness(0.95);
+}
+
+.ct-course-block-content {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+}
+
+.ct-timetable .ct-course-code {
+    display: block;
+    width: 100%;
+
+    font-size: 12px;
+    font-weight: bold;
+    line-height: 1.25;
+
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: normal;
+}
+
+.ct-timetable .ct-course-name {
+    margin-top: 3px;
+    font-size: 11px;
+    overflow-wrap: anywhere;
+}
+
+.ct-timetable .ct-course-section {
+    margin-top: 3px;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.ct-timetable .ct-course-venue {
+    margin-top: 4px;
+    font-size: 10px;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+/* Overlap indicator */
+.ct-timetable .ct-course-overlap-count {
+    flex: 0 0 auto;
+    align-self: flex-start;
+
+    margin-top: auto;
+    padding: 3px 6px;
+
+    border-radius: 4px;
+    background: rgba(128, 0, 32, 0.10);
+    color: #800020;
+
+    font-size: 10px;
+    line-height: 1.2;
+    font-weight: 700;
+}
+
+/* ========================================
+   MOBILE WEEKLY AGENDA
+======================================== */
+
+.ct-mobile-weekly {
+    display: none;
+}
+
+.ct-mobile-week-day-section {
+    padding: 4px 0 16px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--ct-border);
+}
+
+.ct-mobile-week-day-section:last-child {
+    margin-bottom: 0;
+    border-bottom: 0;
+}
+
+.ct-mobile-week-day-title {
+    display: flex;
+    align-items: baseline;
+    gap: 9px;
+    min-width: 0;
+}
+
+.ct-mobile-week-day-title h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.ct-mobile-week-day-title span {
+    color: var(--ct-muted);
+    font-size: 12px;
+}
+
+.ct-mobile-week-empty {
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #f7f7f7;
+    color: var(--ct-muted);
+    font-size: 12px;
+}
+
+.ct-mobile-week-strip {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 6px;
+    margin: 12px 0 20px;
+}
+
+.ct-week-day {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    padding: 10px 2px;
+    border: 1px solid var(--ct-border);
+    border-radius: 9px;
+    background: var(--ct-white);
+    color: var(--ct-text);
+    cursor: pointer;
+}
+
+.ct-week-day span {
+    color: var(--ct-muted);
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.ct-week-day strong {
+    font-size: 15px;
+}
+
+.ct-week-day.active {
+    border-color: var(--ct-primary);
+    background: var(--ct-primary);
+    color: var(--ct-white);
+}
+
+.ct-week-day.active span {
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.ct-mobile-week-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 8px 0 12px;
+}
+
+.ct-mobile-week-heading h3 {
+    margin: 0;
+    font-size: 17px;
+}
+
+.ct-mobile-week-heading span {
+    color: var(--ct-muted);
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.ct-mobile-class-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.ct-timetable .ct-mobile-class-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    width: 100%;
+    min-width: 0;
+    padding: 12px;
+
+    border: 1px solid var(--ct-border);
+    border-left: 5px solid;
+    border-radius: 9px;
+
+    color: #1f2937;
+    text-align: left;
+    cursor: pointer;
+}
+
+.ct-mobile-class-time {
+    flex: 0 0 104px;
+    color: #4b5563;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.ct-mobile-class-main {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.ct-mobile-class-main strong {
+    font-size: 13px;
+}
+
+.ct-mobile-class-main span {
+    overflow: hidden;
+    color: #4b5563;
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ct-mobile-class-main small {
+    overflow: hidden;
+    color: #6b7280;
+    font-size: 10px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ct-mobile-class-card > i {
+    flex: 0 0 auto;
+    color: var(--ct-muted);
+    font-size: 12px;
+}
+
+/* ========================================
+   MOBILE WEEKLY CALENDAR
+======================================== */
+
+.ct-mobile-weekly-calendar {
+    display: none;
+    width: 100%;
+    overflow: hidden;
+}
+
+.ct-mobile-calendar-grid {
+    display: grid;
+    grid-template-columns: 36px repeat(7, minmax(0, 1fr));
+    width: 100%;
+
+    border-top: 1px solid var(--ct-border);
+    border-left: 1px solid var(--ct-border);
+
+    background: var(--ct-white);
+}
+
+/* Day headings */
+.ct-mobile-calendar-corner,
+.ct-mobile-calendar-day-heading {
+    display: flex;
+    min-width: 0;
+    height: 42px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+
+    padding: 2px;
+
+    background: #f3f4f6;
+    border-right: 1px solid var(--ct-border);
+    border-bottom: 1px solid var(--ct-border);
+
+    text-align: center;
+}
+
+.ct-mobile-calendar-corner {
+    color: var(--ct-muted);
+    font-size: 8px;
+    font-weight: 700;
+}
+
+.ct-mobile-calendar-day-heading strong {
+    color: var(--ct-primary);
+    font-size: 9px;
+    line-height: 1.1;
+}
+
+.ct-mobile-calendar-day-heading span {
+    color: var(--ct-muted);
+    font-size: 8px;
+    line-height: 1.1;
+}
+
+/* Time column */
+.ct-mobile-calendar-time {
+    display: flex;
+    height: 52px;
+    align-items: flex-start;
+    justify-content: center;
+
+    padding: 4px 1px;
+
+    color: var(--ct-muted);
+    background: #fafafa;
+
+    border-right: 1px solid var(--ct-border);
+    border-bottom: 1px solid var(--ct-border);
+
+    font-size: 8px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+/* Hourly cells */
+.ct-mobile-calendar-cell {
+    min-width: 0;
+    height: 52px;
+
+    padding: 2px;
+
+    overflow: hidden;
+
+    border-right: 1px solid var(--ct-border);
+    border-bottom: 1px solid var(--ct-border);
+}
+
+/* Mobile calendar course cards */
+.ct-timetable .ct-mobile-calendar-course {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 3px;
+
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 100%;
+    height: auto;
+
+    padding: 3px 2px;
+    margin: 0;
+
+    border: none;
+    border-left: 2px solid;
+    border-radius: 3px;
+
+    color: #1f2937;
+    font-size: 8px;
+    font-weight: 700;
+    line-height: 1.15;
+
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: normal;
+
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.ct-mobile-course-title {
+    display: block;
+    width: 100%;
+    min-width: 0;
+
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: normal;
+    line-height: 1.2;
+}
+
+.ct-mobile-course-more {
+    display: block;
+    flex: 0 0 auto;
+
+    width: 100%;
+    margin-top: auto;
+
+    color: #800020;
+    font-size: 7px;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+/* Legacy mobile count element */
+.ct-mobile-calendar-course small {
+    display: block;
+    margin-top: 2px;
+    font-size: 7px;
+    font-weight: 700;
+}
+
+/* Calendar hint */
+.ct-mobile-calendar-hint {
+    margin: 8px 0 0;
+    color: var(--ct-muted);
+    font-size: 10px;
+    text-align: center;
+}
+
+/* ========================================
+   EMPTY SCHEDULE
+======================================== */
+
+.ct-timetable .ct-empty-message {
+    padding: 25px 15px;
+    border-radius: 9px;
+    background: #f9fafb;
+    color: var(--ct-muted);
+    text-align: center;
+}
+
+/* ========================================
+   TIMETABLE DETAILS MODAL
+======================================== */
+
+.ct-timetable .ct-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+
+    background: rgba(0, 0, 0, 0.5);
+}
+
+.ct-timetable .ct-course-modal {
+    position: relative;
+
+    width: 100%;
+    max-width: 400px;
+    max-height: 85vh;
+
+    overflow-y: auto;
+    padding: 24px;
+
+    background: var(--ct-white);
+    border-radius: 12px;
+
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+}
+
+.ct-timetable .ct-course-modal h2 {
+    margin-top: 0;
+    font-size: 21px;
+}
+
+.ct-timetable .ct-close-button {
+    position: absolute;
+    top: 10px;
+    right: 15px;
+
+    border: none;
+    background: transparent;
+
+    font-size: 28px;
+    cursor: pointer;
+}
+
+.ct-modal-heading {
+    padding-right: 25px;
+}
+
+.ct-modal-label {
+    display: inline-block;
+    margin-bottom: 8px;
+
+    color: #800020;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.ct-modal-heading h2 {
+    margin: 0 0 6px;
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.ct-modal-course-name {
+    margin: 0;
+    color: #666;
+    line-height: 1.5;
+}
+
+.ct-modal-booking-count {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 5px 10px;
+
+    border-radius: 15px;
+    background: #f5e8ec;
+    color: #800020;
+
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.ct-modal-section-heading {
+    margin: 16px 0 10px;
+    color: #800020;
+    font-size: 16px;
+}
+
+/* Individual booking cards */
+.ct-modal-booking-card {
+    margin: 12px 0;
+    padding: 14px;
+
+    border: 1px solid #e5e5e5;
+    border-radius: 10px;
+
+    background: #fafafa;
+}
+
+.ct-modal-booking-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+
+    margin-bottom: 8px;
+}
+
+.ct-modal-booking-number {
+    color: #800020;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.ct-modal-booking-type {
+    padding: 4px 7px;
+
+    border-radius: 5px;
+    background: #eee;
+    color: #555;
+
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.ct-modal-booking-card h3 {
+    margin: 0 0 5px;
+    font-size: 17px;
+    color: #333;
+}
+
+.ct-modal-booking-card .ct-modal-details {
+    margin-top: 12px;
+}
+
+.ct-modal-details {
+    margin-top: 15px;
+}
+
+.ct-modal-details p {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+
+    margin: 14px 0;
+
+    line-height: 1.5;
+}
+
+.ct-modal-details p i {
+    flex-shrink: 0;
+    width: 18px;
+    margin-top: 3px;
+
+    color: #800020;
+    text-align: center;
+}
+
+.ct-modal-details p strong {
+    margin-right: 4px;
+}
+
+.ct-modal-details h3 {
+    margin: 15px 0;
+    font-size: 15px;
+    color: #800020;
+}
+
+/* ========================================
+   COURSE SEARCH
+======================================== */
+
+.course-search-container {
+    margin: 20px 0;
+}
+
+.course-search-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    width: 100%;
+    max-width: 600px;
+
+    padding: 0 15px;
+
+    background: var(--ct-white);
+    border: 1px solid #ddd;
+    border-radius: 10px;
+}
+
+.course-search-box > i {
+    color: var(--ct-primary);
+    font-size: 17px;
+}
+
+.course-search-box input {
+    flex: 1;
+    min-width: 0;
+
+    padding: 13px 0;
+
+    border: none;
+    outline: none;
+
+    background: transparent;
+    font-size: 14px;
+}
+
+.clear-search {
+    padding: 8px;
+    border: none;
+    background: transparent;
+    color: #888;
+    cursor: pointer;
+}
+
+.clear-search:hover {
+    color: var(--ct-primary);
+}
+
+.course-search-box input[type="search"] {
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+.course-search-box input[type="search"]::-webkit-search-cancel-button {
+    display: none;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+/* ========================================
+   SEARCH RESULTS
+======================================== */
+
+.course-search-results {
+    margin-bottom: 25px;
+}
+
+.course-search-results h2 {
+    margin-bottom: 5px;
+    color: var(--ct-primary);
+    font-size: 21px;
+}
+
+.search-result-count {
+    margin-bottom: 15px;
+    color: #888;
+    font-size: 13px;
+}
+
+.search-result-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 15px;
+}
+
+.search-result-card {
+    padding: 18px;
+
+    background: var(--ct-white);
+    border-left: 5px solid;
+    border-radius: 10px;
+
+    box-shadow: 0 2px 7px rgba(0, 0, 0, 0.08);
+
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.search-result-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.search-result-card:focus-visible {
+    outline: 2px solid var(--ct-primary);
+    outline-offset: 3px;
+}
+
+.search-result-day {
+    margin-bottom: 12px;
+    color: #555;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.search-result-card h3 {
+    margin: 0;
+    color: #333;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.search-course-name {
+    margin: 5px 0 15px;
+    color: #555;
+    font-size: 13px;
+}
+
+.search-course-details {
+    padding-top: 10px;
+    border-top: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.search-course-details p {
+    margin: 7px 0;
+    color: #555;
+    font-size: 13px;
+}
+
+.search-course-details i {
+    width: 20px;
+    color: var(--ct-primary);
+}
+
+.no-search-results {
+    padding: 35px 15px;
+    border-radius: 10px;
+    background: var(--ct-white);
+    color: #888;
+    text-align: center;
+}
+
+.no-search-results i {
+    color: var(--ct-primary);
+    font-size: 30px;
+}
+
+.no-search-results p {
+    color: #555;
+    font-weight: 600;
+}
+
+.no-search-results span {
+    font-size: 13px;
+}
+
+/* ========================================
+   SEARCH RESULT DETAILS MODAL
+======================================== */
+
+.ct-search-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 16px;
+
+    background: rgba(0, 0, 0, 0.55);
+}
+
+.ct-search-course-modal {
+    position: relative;
+
+    width: 100%;
+    max-width: 450px;
+    max-height: 85vh;
+
+    overflow-y: auto;
+    padding: 25px;
+
+    background: var(--ct-white);
+    border-radius: 12px;
+
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+
+    animation: courseModalAppear 0.2s ease;
+}
+
+.ct-search-course-modal h2 {
+    margin: 0 35px 8px 0;
+    color: #333;
+    font-size: 21px;
+    font-weight: 700;
+}
+
+.ct-search-modal-course-name {
+    margin: 0 0 18px;
+    color: #666;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.ct-search-modal-details p {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+
+    padding: 11px 0;
+    margin: 0;
+
+    border-bottom: 1px solid #eee;
+
+    color: #555;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.ct-search-modal-details p:last-child {
+    border-bottom: none;
+}
+
+.ct-search-modal-details i {
+    flex-shrink: 0;
+    width: 18px;
+    margin-top: 2px;
+
+    color: var(--ct-primary);
+    font-size: 16px;
+}
+
+.ct-search-course-modal .ct-close-button {
+    position: absolute;
+    top: 12px;
+    right: 14px;
+
+    width: 32px;
+    height: 32px;
+
+    border: none;
+    border-radius: 50%;
+
+    background: #f3f3f3;
+    color: #555;
+
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.ct-search-course-modal .ct-close-button:hover {
+    background: var(--ct-primary-light);
+    color: var(--ct-primary);
+}
+
+/* ========================================
+   MODAL ANIMATION
+======================================== */
+
+@keyframes courseModalAppear {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ========================================
+   TABLET AND MOBILE
+======================================== */
+
+@media (max-width: 768px) {
+
+    .ct-timetable {
+        font-size: 14px;
+    }
+
+    .ct-day-button {
+        flex: 1 0 auto;
+        min-width: 38px;
+    }
+
+    .ct-weekly-view {
+        overflow-x: hidden;
+    }
+
+    .ct-weekly-view .ct-desktop-weekly {
+        display: none;
+    }
+
+    .ct-weekly-view .ct-mobile-weekly {
+        display: none;
+    }
+
+    .ct-weekly-view .ct-mobile-weekly-calendar {
+        display: block;
+    }
+
+    .ct-mobile-week-strip {
+        display: grid;
+    }
+
+    .ct-week-day {
+        padding: 9px 1px;
+    }
+
+    .ct-mobile-class-time {
+        flex: 0 0 96px;
+        font-size: 10px;
+    }
+
+    .course-search-box {
+        max-width: 100%;
+    }
+
+    .search-result-list {
+        grid-template-columns: 1fr;
+    }
+
+    .search-result-card {
+        padding: 15px;
+    }
+}
+
+/* ========================================
+   SMALL MOBILE SCREENS
+======================================== */
+
+@media (max-width: 480px) {
+
+    .ct-summary-grid {
+        gap: 8px;
+    }
+
+    .ct-timetable .ct-summary-card {
+        padding: 12px;
+    }
+
+    .ct-summary-value {
+        font-size: 22px;
+    }
+
+    .ct-date-heading h2,
+    .ct-daily-heading h2 {
+        font-size: 21px;
+    }
+
+    .ct-daily-card {
+        padding: 13px;
+    }
+
+    .ct-mobile-week-strip {
+        gap: 4px;
+    }
+
+    .ct-week-day {
+        padding: 8px 1px;
+    }
+
+    .ct-week-day span {
+        font-size: 9px;
+    }
+
+    .ct-week-day strong {
+        font-size: 14px;
+    }
+
+    .ct-mobile-class-card {
+        gap: 7px;
+        padding: 10px;
+    }
+
+    .ct-mobile-class-time {
+        flex-basis: 88px;
+        font-size: 9px;
+    }
+
+    .ct-search-course-modal {
+        padding: 20px;
+        max-height: 90vh;
+    }
+
+    .ct-timetable .ct-course-modal {
+        padding: 20px 18px;
+    }
+
+    .ct-timetable .ct-modal-overlay {
+        padding: 12px;
+    }
+
+    .ct-search-modal-overlay {
+        padding: 12px;
+    }
+}
+
+/* ========================================
+   EXTRA SMALL MOBILE SCREENS
+======================================== */
+
+@media (max-width: 360px) {
+
+    .ct-mobile-calendar-grid {
+        grid-template-columns: 34px repeat(7, minmax(0, 1fr));
+    }
+
+    .ct-mobile-calendar-day-heading strong {
+        font-size: 8px;
+    }
+
+    .ct-mobile-calendar-day-heading span {
+        font-size: 7px;
+    }
+
+    .ct-mobile-calendar-time {
+        font-size: 7px;
+    }
+
+    .ct-timetable .ct-mobile-calendar-course {
+        font-size: 7px;
+        padding-left: 1px;
+        padding-right: 1px;
+    }
+
+    .ct-mobile-course-more {
+        font-size: 6px;
+    }
+}

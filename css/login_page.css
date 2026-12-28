@@ -1,0 +1,293 @@
+
+/* General Page */
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    width: 100%;
+    min-height: 100%;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+body {
+    background-color: #f7f7f9;
+}
+
+/* Dark background for login route */
+#courseTimeApp.login-layout {
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    background-color: #202020;
+}
+
+/* Main Login Section */
+#loginPage {
+    position: fixed;
+    top: 0;
+    left: 0;
+
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    padding: 15px;
+    margin: 0;
+    overflow: hidden;
+}
+
+/* Login Panel */
+.login-container {
+    width: 100%;
+    max-width: 420px;
+
+    min-height: 0;
+    height: auto;
+    margin: 0;
+
+    background-color: #985b5b;
+    border-radius: 12px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    padding: 35px 30px;
+}
+
+/* Timetable Icon */
+.calendar-art {
+    width: 130px;
+    height: 130px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    margin-bottom: 20px;
+}
+
+.timetable-icon {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+/* Welcome Text */
+.welcome-title {
+    color: #ffffff;
+    font-size: 30px;
+    font-weight: normal;
+
+    text-align: center;
+    margin: 0 0 30px;
+}
+
+/* Login Form */
+.login-form {
+    width: 100%;
+    max-width: 300px;
+}
+
+.input-group {
+    width: 100%;
+    margin-bottom: 18px;
+}
+
+.input-group input {
+    width: 100%;
+    height: 44px;
+
+    padding: 0 16px;
+
+    background-color: #eeeaf0;
+    color: #333333;
+
+    border: none;
+    border-radius: 25px;
+
+    outline: none;
+    font-size: 14px;
+}
+
+.input-group input::placeholder {
+    color: #777777;
+    font-size: 13px;
+}
+
+.input-group input:focus {
+    box-shadow: 0 0 0 2px #ffad55;
+}
+
+.password-group {
+    position: relative;
+}
+
+.password-group input {
+    padding-right: 44px;
+}
+
+.password-group input::-ms-reveal,
+.password-group input::-ms-clear {
+    display: none;
+}
+
+.toggle-password {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    transform: translateY(-50%);
+
+    width: 34px;
+    height: 34px;
+    padding: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: transparent;
+    border: none;
+    border-radius: 50%;
+
+    color: #666666;
+    font-size: 16px;
+    cursor: pointer;
+
+    transition: color 0.2s;
+}
+
+.toggle-password:hover {
+    color: #333333;
+}
+
+.toggle-password:focus-visible {
+    outline: 2px solid #ffad55;
+    outline-offset: -2px;
+}
+
+/* Login Button */
+.login-button {
+    display: block;
+
+    margin: 25px auto 0;
+    padding: 11px 30px;
+
+    background-color: #ff9f35;
+    color: #ffffff;
+
+    border: none;
+    border-radius: 25px;
+
+    font-size: 14px;
+    cursor: pointer;
+
+    transition: background-color 0.2s;
+}
+
+.login-button:hover {
+    background-color: #ed8d24;
+}
+
+.login-button:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+/* Error Message */
+.error-message {
+    color: #ffffff;
+    background-color: rgba(120, 20, 20, 0.35);
+
+    padding: 10px 12px;
+    border-radius: 8px;
+
+    font-size: 13px;
+    text-align: center;
+}
+
+/* =================================
+   TABLET AND SMALL DESKTOP
+================================= */
+
+@media screen and (min-width: 600px) {
+
+    #loginPage {
+        padding: 30px;
+    }
+
+    .login-container {
+        max-width: 420px;
+        padding: 40px;
+    }
+
+}
+
+/* =================================
+   LARGE DESKTOP
+================================= */
+
+@media screen and (min-width: 1024px) {
+
+    .login-container {
+        max-width: 440px;
+    }
+
+    .calendar-art {
+        width: 145px;
+        height: 145px;
+    }
+
+    .welcome-title {
+        font-size: 34px;
+    }
+
+}
+
+/* =================================
+   SMALL MOBILE
+================================= */
+
+@media screen and (max-width: 480px) {
+
+    #loginPage {
+        padding: 10px;
+    }
+
+    .login-container {
+        width: 100%;
+        max-width: none;
+        padding: 25px 20px;
+        border-radius: 10px;
+    }
+
+    .calendar-art {
+        width: 100px;
+        height: 100px;
+        margin-bottom: 15px;
+    }
+
+    .welcome-title {
+        font-size: 27px;
+        margin-bottom: 25px;
+    }
+
+    .login-form {
+        max-width: 300px;
+    }
+
+    .input-group input {
+        height: 44px;
+    }
+
+}

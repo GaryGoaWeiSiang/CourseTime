@@ -1,0 +1,312 @@
+
+/* =========================================
+   ANALYTICS PAGE
+========================================= */
+
+.analytics-page {
+    padding: 25px 30px;
+    max-width: 1400px;
+    margin: 0 auto;
+    color: #333;
+    font-family: Arial, sans-serif;
+}
+
+
+/* =========================================
+   PAGE HEADER
+========================================= */
+
+.analytics-header {
+    margin-bottom: 30px;
+}
+
+.analytics-header h1 {
+    font-size: 26px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.analytics-header p {
+    font-size: 14px;
+    color: #777;
+    margin: 0;
+}
+
+
+/* =========================================
+   ANALYTICS SECTION
+========================================= */
+
+.analytics-section {
+    margin-bottom: 30px;
+}
+
+.analytics-section h2 {
+    font-size: 19px;
+    font-weight: 600;
+    margin-bottom: 15px;
+    color: #333;
+}
+
+.analytics-section p {
+    font-size: 13px;
+    color: #777;
+}
+
+
+/* =========================================
+   ANALYTICS GRID
+========================================= */
+
+.analytics-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+
+/* =========================================
+   ANALYTICS CARD
+========================================= */
+
+.analytics-card {
+    background-color: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 22px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    min-width: 0;
+}
+
+.analytics-card h3 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 0 0 8px;
+    color: #333;
+}
+
+.analytics-card .card-description {
+    font-size: 12px;
+    color: #888;
+    margin-bottom: 18px;
+}
+
+
+/* =========================================
+   CHART CONTAINER
+========================================= */
+
+.chart-container {
+    position: relative;
+    width: 100%;
+    height: 280px;
+}
+
+.chart-container canvas {
+    max-width: 100%;
+}
+
+
+/* =========================================
+   FULL WIDTH CARD
+========================================= */
+
+.analytics-card.full-width {
+    grid-column: 1 / -1;
+}
+
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media screen and (max-width: 768px) {
+
+    .analytics-page {
+        padding: 20px 15px;
+    }
+
+    .analytics-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .analytics-card.full-width {
+        grid-column: auto;
+    }
+
+    .analytics-header h1 {
+        font-size: 23px;
+    }
+
+    .chart-container {
+        height: 250px;
+    }
+
+}
+
+@media screen and (max-width: 480px) {
+
+    .analytics-page {
+        padding: 15px 10px;
+    }
+
+    .analytics-card {
+        padding: 16px;
+    }
+
+    .analytics-section h2 {
+        font-size: 17px;
+    }
+
+}
+
+/* =========================================
+   WORKLOAD SUMMARY HIGHLIGHTS
+========================================= */
+
+.workload-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.workload-stat-card {
+    background-color: #fff;
+    border: 1px solid #e5e7eb;
+    border-left: 4px solid #985b5b;
+    border-radius: 10px;
+    padding: 16px 20px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+.workload-stat-label {
+    font-size: 12px;
+    color: #777;
+    margin: 0 0 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+
+.workload-stat-value {
+    font-size: 22px;
+    font-weight: 700;
+    color: #7d4848;
+    margin: 0 0 4px;
+}
+
+.workload-stat-sub {
+    font-size: 12px;
+    color: #888;
+    margin: 0;
+}
+
+@media screen and (max-width: 768px) {
+    .workload-summary-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* =========================================
+   VENUE USAGE RANKING
+========================================= */
+
+.venue-ranking-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 10px;
+}
+
+.venue-ranking-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.venue-ranking-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    font-size: 13px;
+}
+
+.venue-ranking-name {
+    font-weight: 600;
+    color: #333;
+}
+
+.venue-ranking-rank {
+    display: inline-block;
+    min-width: 22px;
+    color: #985b5b;
+    font-weight: 700;
+}
+
+.venue-ranking-meta {
+    color: #666;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.venue-ranking-bar-bg {
+    width: 100%;
+    height: 8px;
+    background-color: #f0eaea;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.venue-ranking-bar-fill {
+    height: 100%;
+    background-color: #985b5b;
+    border-radius: 999px;
+}
+
+@media screen and (max-width: 640px) {
+    .venue-ranking-top {
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .venue-ranking-meta {
+        white-space: normal;
+    }
+}
+
+/* =========================================
+   CONFLICT / OVERLAP CHECK 
+========================================= */
+
+.conflict-status-ok {
+    padding: 12px 14px;
+    border-radius: 8px;
+    background-color: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    color: #065f46;
+    font-size: 13px;
+}
+
+.conflict-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 8px;
+}
+
+.conflict-item {
+    padding: 12px 14px;
+    border-radius: 8px;
+    background-color: #fffbeb;
+    border: 1px solid #fde68a;
+    border-left: 4px solid #d97706;
+    font-size: 13px;
+    color: #333;
+}
+
+.conflict-item-day {
+    font-weight: 700;
+    color: #92400e;
+    margin-bottom: 4px;
+}

@@ -1,0 +1,223 @@
+/* Notification page - aligned with Iteration 1 Diagram 5.9 */
+body {
+    background-color: #f8f5f5;
+    color: #333;
+}
+
+.notification-page-container {
+    width: 100%;
+    max-width: 1100px;
+    min-height: calc(100vh - 140px);
+    margin: 0 auto;
+    padding: 30px 22px 42px;
+    box-sizing: border-box;
+}
+
+.notification-page-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #e3d6d6;
+}
+
+.notification-page-heading h1 {
+    margin: 0;
+    color: #985b5b;
+    font-size: 27px;
+    font-weight: 700;
+}
+
+.notification-page-heading h1 i {
+    margin-left: 5px;
+    font-size: 21px;
+}
+
+.notification-page-heading p {
+    margin: 6px 0 0;
+    color: #777;
+    font-size: 14px;
+}
+
+.notification-total {
+    min-width: 34px;
+    height: 34px;
+    padding: 0 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 18px;
+    background: #985b5b;
+    color: #fff;
+    font-weight: 700;
+    box-sizing: border-box;
+}
+
+.notification-history-panel {
+    min-height: 420px;
+    padding: 18px;
+    border-radius: 12px;
+    background: #dedede;
+    box-sizing: border-box;
+}
+
+.notification-history-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+    position: relative;
+    margin-bottom: 12px;
+    padding: 15px 16px;
+    border-radius: 9px;
+    background: #985b5b;
+    color: #fff;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.10);
+    cursor: pointer;
+    transition: background-color 0.18s ease, transform 0.18s ease;
+}
+
+.notification-history-card:last-child {
+    margin-bottom: 0;
+}
+
+.notification-history-card:hover {
+    background: #854e4e;
+    transform: translateY(-1px);
+}
+
+.notification-history-card.is-unread {
+    box-shadow: inset 4px 0 0 #f4c16e, 0 2px 5px rgba(0, 0, 0, 0.10);
+}
+
+.notification-history-icon {
+    flex: 0 0 30px;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 7px;
+    background: rgba(255, 255, 255, 0.18);
+    font-size: 15px;
+}
+
+.notification-history-content {
+    min-width: 0;
+    flex: 1;
+}
+
+.notification-history-topline {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px 12px;
+    margin-bottom: 5px;
+}
+
+.notification-category {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    text-transform: uppercase;
+    color: #ffe5c7;
+}
+
+.notification-created-at {
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.82);
+}
+
+.notification-history-content h2 {
+    margin: 0 0 4px;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.notification-history-message {
+    margin: 0 0 9px;
+    color: rgba(255, 255, 255, 0.96);
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.notification-history-details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    color: rgba(255, 255, 255, 0.90);
+    font-size: 12px;
+}
+
+.notification-history-details i {
+    margin-right: 4px;
+}
+
+.notification-unread-dot {
+    flex: 0 0 8px;
+    width: 8px;
+    height: 8px;
+    margin-top: 5px;
+    border-radius: 50%;
+    background: #ffd27a;
+}
+
+.notification-empty-state {
+    min-height: 380px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    text-align: center;
+    color: #777;
+}
+
+.notification-empty-state > i {
+    margin-bottom: 12px;
+    color: #985b5b;
+    font-size: 42px;
+}
+
+.notification-empty-state h2 {
+    margin: 0 0 6px;
+    color: #555;
+    font-size: 19px;
+}
+
+.notification-empty-state p {
+    max-width: 360px;
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+@media (max-width: 600px) {
+    .notification-page-container {
+        padding: 22px 13px 30px;
+    }
+
+    .notification-history-panel {
+        min-height: 390px;
+        padding: 11px;
+    }
+
+    .notification-history-card {
+        gap: 9px;
+        padding: 12px 11px;
+    }
+
+    .notification-history-topline {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 3px;
+    }
+
+    .notification-history-details {
+        flex-direction: column;
+        gap: 5px;
+    }
+}

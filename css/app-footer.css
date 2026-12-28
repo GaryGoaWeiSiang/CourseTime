@@ -1,0 +1,132 @@
+
+/* =================================
+   COURSETIME FOOTER
+================================= */
+
+:root {
+    --ct-primary: #985b5b;
+    --ct-primary-dark: #7d4848;
+    --ct-primary-light: #f5eaea;
+    --ct-accent: #ff9f35;
+    --ct-text: #333333;
+    --ct-white: #ffffff;
+}
+
+.ct-footer {
+    margin-top: 50px;
+    font-family: Arial, sans-serif;
+    background-color: var(--ct-primary-light);
+    color: var(--ct-primary);
+}
+
+/* Main Footer */
+.ct-footer-main {
+    max-width: 1200px;
+    margin: auto;
+    padding: 35px 30px;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 40px;
+}
+
+/* Branding */
+.ct-footer-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.ct-footer-logo {
+    width: 45px;
+    height: 45px;
+    border-radius: 10px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    overflow: hidden;
+}
+
+.ct-footer-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.ct-footer-brand h3 {
+    margin: 0;
+    color: var(--ct-primary);
+    font-size: 21px;
+    font-weight: bold;
+}
+
+.ct-footer-brand p {
+    margin: 5px 0 0;
+    font-size: 13px;
+    color: var(--ct-text);
+}
+
+/* Footer Information */
+.ct-footer-info {
+    display: flex;
+    gap: 80px;
+}
+
+.ct-footer-section h4 {
+    color: var(--ct-primary);
+    font-size: 15px;
+    margin: 0 0 12px;
+    font-weight: bold;
+}
+
+.ct-footer-section a,
+.ct-footer-section p {
+    display: block;
+    margin: 8px 0;
+    color: var(--ct-text);
+    font-size: 13px;
+    text-decoration: none;
+}
+
+.ct-footer-section a:hover {
+    color: var(--ct-primary-dark);
+    text-decoration: underline;
+}
+
+/* Bottom Footer */
+.ct-footer-bottom {
+    background-color: var(--ct-primary);
+    color: white;
+    padding: 15px 20px;
+    text-align: center;
+}
+
+.ct-footer-bottom p {
+    margin: 5px 0;
+    font-size: 12px;
+}
+
+/* Responsive Design */
+@media screen and (max-width: 768px) {
+
+    .ct-footer-main {
+        flex-direction: column;
+        padding: 25px 20px;
+        gap: 25px;
+    }
+
+    .ct-footer-info {
+        width: 100%;
+        gap: 35px;
+        flex-wrap: wrap;
+    }
+
+    .ct-footer-section {
+        flex: 1;
+        min-width: 120px;
+    }
+
+}

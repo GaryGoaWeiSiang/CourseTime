@@ -1,0 +1,1528 @@
+
+:root {
+    --ct-maroon: #800020;
+    --ct-maroon-dark: #650019;
+    --ct-maroon-light: #f8eef1;
+    --ct-text: #333;
+    --ct-muted: #707070;
+    --ct-border: #e7e7e7;
+    --ct-surface: #fff;
+    --ct-page: #f7f7f9;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    background: var(--ct-page);
+    color: var(--ct-text);
+}
+
+/* ========================================
+   PAGE LAYOUT
+======================================== */
+
+.ct-venue-page {
+    width: min(1200px, calc(100% - 32px));
+    margin: 28px auto 48px;
+    min-height: 65vh;
+}
+
+/* ========================================
+   PAGE HEADING
+======================================== */
+
+.ct-venue-heading {
+    margin-bottom: 22px;
+}
+
+.ct-venue-heading h1 {
+    margin: 0 0 7px;
+    color: var(--ct-maroon);
+    font-size: clamp(25px, 4vw, 32px);
+    font-weight: 700;
+}
+
+.ct-venue-heading p {
+    margin: 0;
+    color: var(--ct-muted);
+    font-size: 15px;
+}
+
+/* ========================================
+   SEARCH AND VENUE SELECTION
+======================================== */
+
+.ct-venue-filter-card {
+    background: var(--ct-surface);
+    border: 1px solid var(--ct-border);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, .035);
+    margin-bottom: 20px;
+}
+
+.ct-field label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #555;
+}
+
+.ct-venue-search-box {
+    display: flex;
+    align-items: center;
+    min-height: 46px;
+    border: 1px solid #d7d7d7;
+    border-radius: 8px;
+    padding: 0 12px;
+    background: #fff;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.ct-venue-search-box:focus-within {
+    border-color: var(--ct-maroon);
+    box-shadow: 0 0 0 3px rgba(128, 0, 32, .09);
+}
+
+.ct-venue-search-box > i {
+    color: #888;
+    margin-right: 10px;
+}
+
+.ct-venue-search-box input {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--ct-text);
+    font: inherit;
+    padding: 11px 0;
+}
+
+.ct-venue-search-box input:focus {
+    box-shadow: none;
+}
+
+.ct-search-clear {
+    border: none;
+    background: transparent;
+    color: #888;
+    cursor: pointer;
+    padding: 8px;
+    font-size: 16px;
+}
+
+.ct-search-clear:hover {
+    color: var(--ct-maroon);
+}
+
+/* ========================================
+   RESULTS HEADING
+======================================== */
+
+.ct-venue-results-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin: 20px 0 10px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #555;
+}
+
+.ct-venue-count {
+    color: var(--ct-muted);
+    font-size: 12px;
+    font-weight: 400;
+}
+
+/* ========================================
+   VENUE RESULTS LIST
+======================================== */
+
+.ct-venue-results {
+    display: flex;
+    flex-direction: column;
+    max-height: 310px;
+    overflow-y: auto;
+    border: 1px solid var(--ct-border);
+    border-radius: 9px;
+    background: #fff;
+}
+
+/* Individual venue row */
+
+.ct-venue-result {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    width: 100%;
+    min-width: 0;
+    min-height: 76px;
+    height: auto;
+    padding: 12px 15px;
+    border: none;
+    border-bottom: 1px solid var(--ct-border);
+    background: #fff;
+    color: var(--ct-text);
+    text-align: left;
+    font: inherit;
+    cursor: pointer;
+    transition: background .2s, box-shadow .2s;
+    box-sizing: border-box;
+}
+
+.ct-venue-result:last-child {
+    border-bottom: none;
+}
+
+.ct-venue-result:hover {
+    background: #faf5f6;
+}
+
+.ct-venue-result:focus-visible {
+    outline: 2px solid var(--ct-maroon);
+    outline-offset: -3px;
+}
+
+/* Selected venue */
+
+.ct-venue-result.selected {
+    background: var(--ct-maroon-light);
+    box-shadow: inset 3px 0 0 var(--ct-maroon);
+}
+
+/* Venue icon */
+
+.ct-venue-result-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 42px;
+    height: 42px;
+    border-radius: 9px;
+    background: #f2f2f2;
+    color: #777;
+    font-size: 18px;
+}
+
+.ct-venue-result.selected .ct-venue-result-icon {
+    background: #efdce2;
+    color: var(--ct-maroon);
+}
+
+/* Venue information */
+
+.ct-venue-result-info {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-width: 0;
+    gap: 3px;
+    overflow: visible;
+}
+
+.ct-venue-result-info strong {
+    display: block;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.4;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.ct-venue-result-info > span {
+    display: block;
+    color: var(--ct-muted);
+    font-size: 12px;
+    line-height: 1.4;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.ct-venue-result-capacity i {
+    margin-right: 4px;
+}
+
+/* Selected indicator */
+
+.ct-venue-selected-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+    color: var(--ct-maroon);
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* Arrow */
+
+.ct-venue-result-arrow {
+    flex-shrink: 0;
+    color: #aaa;
+    font-size: 13px;
+}
+
+.ct-venue-result.selected .ct-venue-result-arrow {
+    color: var(--ct-maroon);
+}
+
+/* ========================================
+   EMPTY SEARCH RESULT
+======================================== */
+
+.ct-venue-no-results {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    padding: 28px 15px;
+    border: 1px dashed #d6c6cb;
+    border-radius: 9px;
+    color: var(--ct-muted);
+    text-align: center;
+    font-size: 13px;
+}
+
+.ct-venue-no-results i {
+    color: #a88b94;
+    font-size: 25px;
+    margin-bottom: 3px;
+}
+
+.ct-venue-no-results strong {
+    color: var(--ct-text);
+}
+
+.ct-venue-results-loading {
+    padding: 25px;
+    color: var(--ct-muted);
+    text-align: center;
+    font-size: 13px;
+}
+
+.ct-venue-results-loading i {
+    margin-right: 7px;
+    color: var(--ct-maroon);
+}
+
+
+/* ========================================
+   MONTHLY SELECTED DATE MODAL
+======================================== */
+
+.ct-monthly-details-modal {
+    position: relative;
+    width: 100%;
+    max-width: 560px;
+    max-height: 85vh;
+    overflow-y: auto;
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.2);
+    animation: ct-modal-appear 0.2s ease;
+}
+
+.ct-monthly-details-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.ct-monthly-details-label {
+    display: block;
+    margin-bottom: 6px;
+    color: #800020;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.ct-monthly-details-heading h3 {
+    margin: 0;
+    color: #1f2937;
+    font-size: 21px;
+    font-weight: 700;
+}
+
+.ct-monthly-modal-summary {
+    display: flex;
+    justify-content: flex-end;
+    padding: 14px 0;
+}
+
+.ct-monthly-booking-count {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 12px;
+    border-radius: 20px;
+    background: #f8eef1;
+    color: #800020;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.ct-monthly-booking-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.ct-monthly-booking-card {
+    width: 100%;
+    padding: 16px;
+    border: none;
+    border-left: 5px solid #64748b;
+    border-radius: 8px;
+    text-align: left;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ct-monthly-booking-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.ct-monthly-booking-time {
+    margin-bottom: 6px;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.ct-monthly-booking-code {
+    color: #1f2937;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.ct-monthly-booking-name {
+    margin-top: 4px;
+    color: #4b5563;
+    font-size: 13px;
+}
+
+.ct-monthly-booking-info {
+    margin-top: 8px;
+    color: #64748b;
+    font-size: 12px;
+}
+
+.ct-monthly-booking-view {
+    display: block;
+    margin-top: 12px;
+    color: #800020;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: right;
+}
+
+.ct-monthly-booking-view i {
+    margin-left: 5px;
+}
+
+.ct-monthly-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 35px 15px;
+    color: #6b7280;
+    text-align: center;
+}
+
+.ct-monthly-empty > i {
+    margin-bottom: 8px;
+    font-size: 30px;
+    color: #9ca3af;
+}
+
+.ct-monthly-details-modal .ct-close-button {
+    position: static;
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 6px;
+    background: #f3f4f6;
+    color: #555;
+    font-size: 22px;
+    cursor: pointer;
+}
+
+.ct-monthly-details-modal .ct-close-button:hover {
+    background: #f8eef1;
+    color: #800020;
+}
+
+@keyframes ct-modal-appear {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* Mobile layout */
+@media (max-width: 600px) {
+    .ct-monthly-details-modal {
+        width: calc(100% - 24px);
+        max-height: 85vh;
+        padding: 18px;
+        border-radius: 12px;
+    }
+
+    .ct-monthly-details-heading h3 {
+        font-size: 18px;
+    }
+
+    .ct-monthly-booking-card {
+        padding: 14px;
+    }
+}
+
+
+/* ========================================
+   SELECTED VENUE INFORMATION
+======================================== */
+
+.ct-venue-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 18px;
+    padding: 15px 18px;
+    margin-bottom: 18px;
+    background: var(--ct-maroon-light);
+    border: 1px solid #efdce2;
+    border-radius: 10px;
+}
+
+.ct-venue-meta-main {
+    flex: 1;
+    min-width: 190px;
+}
+
+.ct-venue-current-label {
+    display: block;
+    margin-bottom: 5px;
+    color: #8b5968;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .7px;
+}
+
+.ct-venue-meta-main strong {
+    display: block;
+    color: var(--ct-maroon);
+    font-size: 16px;
+    overflow-wrap: anywhere;
+}
+
+.ct-venue-meta-main span:not(.ct-venue-current-label) {
+    display: block;
+    margin-top: 3px;
+    color: #6f5960;
+    font-size: 13px;
+}
+
+.ct-venue-meta-item {
+    color: #59464c;
+    font-size: 13px;
+}
+
+.ct-venue-meta-item i {
+    margin-right: 6px;
+    color: var(--ct-maroon);
+}
+
+/* ========================================
+   NOTICES
+======================================== */
+
+.ct-venue-notice {
+    padding: 13px 15px;
+    margin: 14px 0;
+    border-radius: 8px;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.ct-venue-notice.info {
+    color: #34516b;
+    background: #eef6fc;
+    border: 1px solid #d5e8f7;
+}
+
+.ct-venue-notice.error {
+    color: #8a1f2d;
+    background: #fff0f1;
+    border: 1px solid #f2cdd2;
+}
+
+.ct-venue-notice.warning {
+    color: #76551b;
+    background: #fff8e8;
+    border: 1px solid #f0dfb8;
+}
+
+/* ========================================
+   LOADING AND EMPTY STATES
+======================================== */
+
+.ct-venue-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 35px 15px;
+    color: var(--ct-muted);
+}
+
+.ct-venue-loading i {
+    color: var(--ct-maroon);
+}
+
+.ct-venue-empty {
+    padding: 35px 20px;
+    text-align: center;
+    background: #fff;
+    border: 1px dashed #d6c6cb;
+    border-radius: 10px;
+    color: var(--ct-muted);
+}
+
+.ct-venue-empty i {
+    display: block;
+    margin-bottom: 10px;
+    color: #a88b94;
+    font-size: 30px;
+}
+
+/* ========================================
+   TIMETABLE LEGEND
+======================================== */
+
+.ct-venue-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+    margin: 12px 0 18px;
+    color: var(--ct-muted);
+    font-size: 12px;
+}
+
+.ct-venue-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.ct-venue-legend i {
+    color: var(--ct-maroon);
+}
+
+/* ========================================
+   TABLET RESPONSIVE
+======================================== */
+
+@media (max-width: 700px) {
+    .ct-venue-page {
+        width: calc(100% - 22px);
+        margin-top: 20px;
+    }
+
+    .ct-venue-filter-card {
+        padding: 15px;
+    }
+
+    .ct-venue-result {
+        gap: 10px;
+        padding: 12px;
+        min-height: 70px;
+    }
+
+    .ct-venue-result-icon {
+        width: 38px;
+        height: 38px;
+        font-size: 16px;
+    }
+
+    .ct-venue-result-info strong {
+        font-size: 13px;
+    }
+
+    .ct-venue-selected-label {
+        font-size: 11px;
+    }
+
+    .ct-venue-meta {
+        align-items: flex-start;
+        padding: 13px;
+    }
+
+    .ct-venue-meta-item {
+        width: calc(50% - 10px);
+    }
+}
+
+/* ========================================
+   MOBILE RESPONSIVE
+======================================== */
+
+@media (max-width: 480px) {
+    .ct-venue-page {
+        width: calc(100% - 16px);
+        margin-top: 15px;
+    }
+
+    .ct-venue-filter-card {
+        padding: 12px;
+    }
+
+    .ct-venue-results {
+        max-height: 340px;
+    }
+
+    /*
+       Two-column grid:
+       Column 1 = venue icon
+       Column 2 = venue information
+
+       Selected indicator gets its own row.
+    */
+
+    .ct-venue-result {
+        display: grid;
+        grid-template-columns: 34px minmax(0, 1fr);
+        column-gap: 10px;
+        row-gap: 5px;
+        align-items: start;
+        min-height: 0;
+        padding: 12px 10px;
+    }
+
+    .ct-venue-result-icon {
+        grid-column: 1;
+        grid-row: 1;
+        width: 34px;
+        height: 34px;
+        font-size: 15px;
+    }
+
+    .ct-venue-result-info {
+        grid-column: 2;
+        grid-row: 1;
+        min-width: 0;
+        gap: 3px;
+    }
+
+    .ct-venue-result-info strong {
+        font-size: 13px;
+        line-height: 1.4;
+    }
+
+    .ct-venue-result-info > span {
+        font-size: 11px;
+        line-height: 1.4;
+    }
+
+    .ct-venue-selected-label {
+        grid-column: 2;
+        grid-row: 2;
+        justify-self: start;
+        margin: 2px 0 0;
+        font-size: 10px;
+    }
+
+    .ct-venue-result-arrow {
+        display: none;
+    }
+
+    .ct-venue-meta {
+        gap: 10px;
+        padding: 12px;
+    }
+
+    .ct-venue-meta-main {
+        min-width: 100%;
+    }
+
+    .ct-venue-meta-item {
+        width: 100%;
+    }
+}
+
+/* ========================================
+   SMALL MOBILE
+======================================== */
+
+@media (max-width: 360px) {
+    .ct-venue-result {
+        column-gap: 8px;
+        padding: 11px 8px;
+    }
+
+    .ct-venue-result-icon {
+        width: 32px;
+        height: 32px;
+        font-size: 14px;
+    }
+
+    .ct-venue-result-info strong {
+        font-size: 12px;
+    }
+
+    .ct-venue-result-info > span {
+        font-size: 10px;
+    }
+}
+
+
+/* ========================================
+   VENUE VIEW SWITCHER
+======================================== */
+
+.ct-venue-view-switch {
+    display: flex;
+    gap: 8px;
+    margin: 20px 0 16px;
+    padding: 5px;
+    background: #f0f0f0;
+    border-radius: 9px;
+}
+
+.ct-venue-view-switch button {
+    flex: 1;
+    min-height: 42px;
+    padding: 10px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: #666;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.ct-venue-view-switch button.active {
+    background: #800020;
+    color: white;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, .12);
+}
+
+/* ========================================
+   MONTHLY CALENDAR
+======================================== */
+
+.ct-monthly-calendar {
+    padding: 20px;
+    background: white;
+    border: 1px solid #e7e7e7;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, .035);
+}
+
+.ct-month-navigation {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.ct-month-title {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.ct-month-title h2 {
+    margin: 0;
+    color: #800020;
+    font-size: 21px;
+    font-weight: 700;
+}
+
+.ct-month-nav-button {
+    width: 38px;
+    height: 38px;
+    border: 1px solid #e7e7e7;
+    border-radius: 8px;
+    background: white;
+    color: #800020;
+    cursor: pointer;
+}
+
+.ct-month-nav-button:hover {
+    background: #f8eef1;
+}
+
+.ct-month-today {
+    padding: 4px 10px;
+    border: none;
+    border-radius: 5px;
+    background: #f8eef1;
+    color: #800020;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.ct-month-picker {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.ct-month-picker label {
+    color: #555;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.ct-month-picker input {
+    max-width: 170px;
+    padding: 8px 10px;
+    border: 1px solid #ddd;
+    border-radius: 7px;
+    font: inherit;
+    color: #444;
+}
+
+/* Calendar grid */
+
+.ct-calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    border-top: 1px solid #eee;
+    border-left: 1px solid #eee;
+}
+
+.ct-calendar-weekday {
+    padding: 11px 3px;
+    background: #faf7f8;
+    color: #800020;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+    border-right: 1px solid #eee;
+    border-bottom: 1px solid #eee;
+}
+
+.ct-calendar-day {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 5px;
+
+    min-width: 0;
+    min-height: 76px;
+    padding: 9px 3px;
+
+    border: none;
+    border-right: 1px solid #eee;
+    border-bottom: 1px solid #eee;
+
+    background: white;
+    color: #333;
+    font: inherit;
+    cursor: pointer;
+}
+
+.ct-calendar-day:hover {
+    background: #faf5f6;
+}
+
+.ct-calendar-day.outside-month {
+    background: #fafafa;
+    color: #bbb;
+}
+
+.ct-calendar-day.selected {
+    background: #f8eef1;
+    box-shadow: inset 0 0 0 2px #800020;
+}
+
+.ct-calendar-day.today .ct-calendar-day-number {
+    color: #800020;
+    font-weight: 800;
+    text-decoration: underline;
+}
+
+.ct-calendar-day-number {
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.ct-calendar-booking-indicator {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+}
+
+.ct-calendar-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #800020;
+}
+
+.ct-calendar-booking-count {
+    color: #800020;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+/* Legend */
+
+.ct-calendar-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+    margin: 15px 0 22px;
+    color: #707070;
+    font-size: 12px;
+}
+
+.ct-calendar-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.ct-legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+.ct-legend-dot.booked {
+    background: #800020;
+}
+
+.ct-legend-dot.selected {
+    background: #d9aab8;
+}
+
+
+/* ========================================
+   MOBILE LAYOUT
+======================================== */
+
+@media (max-width: 480px) {
+
+    .ct-venue-results .ct-venue-result {
+        grid-template-columns: 34px minmax(0, 1fr) !important;
+        grid-template-rows: auto auto !important;
+
+        min-height: 76px !important;
+        padding: 12px 10px !important;
+        column-gap: 10px !important;
+        row-gap: 5px !important;
+        align-items: start !important;
+    }
+
+    .ct-venue-results .ct-venue-result-icon {
+        grid-column: 1;
+        grid-row: 1 / span 2;
+
+        width: 34px;
+        height: 34px;
+        align-self: start;
+    }
+
+    .ct-venue-results .ct-venue-result-info {
+        grid-column: 2;
+        grid-row: 1;
+
+        min-width: 0;
+        width: 100%;
+    }
+
+    .ct-venue-results .ct-venue-result-info strong {
+        font-size: 13px;
+    }
+
+    .ct-venue-results .ct-venue-result-info > span {
+        font-size: 11px;
+    }
+
+    .ct-venue-results .ct-venue-selected-label {
+        grid-column: 2;
+        grid-row: 2;
+
+        justify-self: start;
+        align-self: start;
+
+        margin-top: 2px !important;
+        font-size: 10px;
+    }
+
+    .ct-venue-results .ct-venue-result-arrow {
+        display: none !important;
+    }
+}
+
+
+/* ========================================
+   MONTHLY BOOKING DETAILS MODAL
+======================================== */
+
+.ct-modal-overlay {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 99999 !important;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+    background: rgba(0, 0, 0, .55);
+
+    pointer-events: auto;
+}
+
+.ct-search-course-modal {
+    position: relative;
+    z-index: 100000;
+
+    width: 100%;
+    max-width: 420px;
+    max-height: 85vh;
+    overflow-y: auto;
+
+    padding: 25px;
+    border-radius: 12px;
+    background: #fff;
+
+    pointer-events: auto;
+}
+
+.ct-search-course-modal .ct-close-button {
+    position: absolute;
+    top: 10px;
+    right: 15px;
+
+    border: none;
+    background: transparent;
+    color: #777;
+
+    font-size: 28px;
+    cursor: pointer;
+}
+
+
+/* Responsive */
+
+@media (max-width: 480px) {
+    .ct-monthly-calendar {
+        padding: 12px;
+    }
+
+    .ct-month-title h2 {
+        font-size: 18px;
+    }
+
+    .ct-calendar-day {
+        min-height: 58px;
+        padding: 7px 2px;
+        gap: 4px;
+    }
+
+    .ct-calendar-day-number {
+        font-size: 12px;
+    }
+
+    .ct-calendar-booking-count {
+        font-size: 9px;
+    }
+
+    .ct-calendar-weekday {
+        padding: 9px 2px;
+        font-size: 11px;
+    }
+
+    .ct-monthly-details-heading h3 {
+        font-size: 15px;
+    }
+}
+
+
+/* ========================================
+   MONTHLY CALENDAR - BOOKING VOLUME
+======================================== */
+
+.ct-calendar-day.volume-low {
+    background: #f8eef1;
+}
+
+.ct-calendar-day.volume-medium {
+    background: #efd6df;
+}
+
+.ct-calendar-day.volume-high {
+    background: #e3b9c8;
+}
+
+.ct-calendar-day.outside-month {
+    opacity: .45;
+}
+
+.ct-calendar-day.selected {
+    outline: 2px solid #800020;
+    outline-offset: -2px;
+    position: relative;
+    z-index: 1;
+}
+
+.ct-calendar-day.today .ct-calendar-day-number {
+    color: #800020;
+    font-weight: 800;
+}
+
+/* Course dots */
+
+.ct-calendar-course-dots {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 3px;
+    max-width: 100%;
+}
+
+.ct-calendar-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    flex-shrink: 0;
+    border-radius: 50%;
+}
+
+.ct-calendar-more {
+    color: #555;
+    font-size: 9px;
+    font-weight: 700;
+}
+
+/* Booking count */
+
+.ct-calendar-booking-count {
+    display: block;
+    color: #59464c;
+    font-size: 9px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+}
+
+/* Calendar legend */
+
+.ct-calendar-legend {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.ct-calendar-legend-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    color: #707070;
+    font-size: 12px;
+}
+
+.ct-calendar-legend-group strong {
+    width: 100%;
+    color: #444;
+    font-size: 12px;
+}
+
+.ct-legend-volume {
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    border-radius: 3px;
+}
+
+.volume-legend-low {
+    background: #f8eef1;
+    border: 1px solid #e7cbd5;
+}
+
+.volume-legend-medium {
+    background: #efd6df;
+    border: 1px solid #d9aaba;
+}
+
+.volume-legend-high {
+    background: #e3b9c8;
+    border: 1px solid #c78da2;
+}
+
+/* Booking cards use the associated course colour */
+
+.ct-monthly-booking-card {
+    border-left-width: 4px;
+    border-left-style: solid;
+    border-radius: 8px;
+}
+
+.ct-monthly-booking-time {
+    color: #59464c;
+}
+
+/* Mobile calendar */
+
+@media (max-width: 480px) {
+    .ct-calendar-day {
+        min-height: 66px;
+        padding: 6px 2px;
+        gap: 4px;
+    }
+
+    .ct-calendar-dot {
+        width: 6px;
+        height: 6px;
+    }
+
+    .ct-calendar-booking-count {
+        font-size: 8px;
+    }
+
+    .ct-calendar-more {
+        font-size: 8px;
+    }
+
+    .ct-calendar-legend-group {
+        gap: 7px 10px;
+    }
+}
+
+
+/* =========================================================
+   VENUE RESULTS - FINAL RESPONSIVE FIX
+   ========================================================= */
+
+/* Scrollable venue list */
+.ct-venue-results {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    max-height: 340px;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+/*
+   IMPORTANT:
+   Prevent flex items from shrinking to fit the
+   maximum height of the scrollable venue list.
+*/
+.ct-venue-results > .ct-venue-result {
+    display: flex;
+    flex: 0 0 auto !important;
+    align-items: center;
+
+    width: 100%;
+    height: auto !important;
+    min-height: 76px;
+    max-height: none !important;
+
+    padding: 12px 15px;
+    overflow: visible;
+
+    white-space: normal;
+    box-sizing: border-box;
+}
+
+/* Venue icon */
+.ct-venue-results .ct-venue-result-icon {
+    flex: 0 0 38px;
+    width: 38px;
+    height: 38px;
+}
+
+/* Venue information */
+.ct-venue-results .ct-venue-result-info {
+    display: flex;
+    flex: 1 1 0%;
+    flex-direction: column;
+
+    min-width: 0;
+    height: auto;
+    gap: 4px;
+    overflow: visible;
+}
+
+/* Venue name */
+.ct-venue-results .ct-venue-result-info strong {
+    display: block;
+    height: auto;
+    max-height: none;
+
+    white-space: normal;
+    overflow-wrap: anywhere;
+
+    line-height: 1.4;
+}
+
+/* Venue abbreviation and capacity */
+.ct-venue-results .ct-venue-result-info > span {
+    display: block;
+    height: auto;
+    max-height: none;
+
+    white-space: normal;
+    overflow-wrap: anywhere;
+
+    line-height: 1.4;
+}
+
+/* =========================================================
+   MOBILE
+   ========================================================= */
+
+@media (max-width: 480px) {
+
+    .ct-venue-results > .ct-venue-result {
+        display: flex !important;
+        flex: 0 0 auto !important;
+
+        align-items: flex-start !important;
+        gap: 10px;
+
+        width: 100%;
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+
+        padding: 12px 10px !important;
+
+        overflow: visible !important;
+    }
+
+    /* Venue icon */
+    .ct-venue-results .ct-venue-result-icon {
+        flex: 0 0 34px;
+        width: 34px;
+        height: 34px;
+
+        margin-top: 1px;
+    }
+
+    /* Venue information */
+    .ct-venue-results .ct-venue-result-info {
+        display: flex !important;
+        flex: 1 1 0% !important;
+        flex-direction: column;
+
+        min-width: 0;
+        width: auto;
+        height: auto !important;
+
+        gap: 4px;
+        overflow: visible !important;
+    }
+
+    /* Venue name */
+    .ct-venue-results .ct-venue-result-info strong {
+        font-size: 13px;
+        line-height: 1.4;
+
+        white-space: normal !important;
+        overflow-wrap: anywhere;
+    }
+
+    /* Venue abbreviation */
+    .ct-venue-results .ct-venue-result-info > span {
+        font-size: 11px;
+        line-height: 1.5;
+
+        white-space: normal !important;
+        overflow: visible !important;
+    }
+
+    /* Capacity */
+    .ct-venue-results .ct-venue-result-info .ct-venue-result-capacity {
+        display: block !important;
+
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+
+        padding-bottom: 2px;
+
+        font-size: 11px;
+        line-height: 1.5;
+
+        white-space: normal !important;
+        overflow: visible !important;
+    }
+
+    /* Save space on mobile */
+    .ct-venue-results .ct-venue-selected-label,
+    .ct-venue-results .ct-venue-result-arrow {
+        display: none !important;
+    }
+}
+
+/* =========================================================
+   VERY SMALL MOBILE
+   ========================================================= */
+
+@media (max-width: 360px) {
+
+    .ct-venue-results > .ct-venue-result {
+        gap: 8px;
+        padding: 11px 8px !important;
+    }
+
+    .ct-venue-results .ct-venue-result-icon {
+        flex-basis: 32px;
+        width: 32px;
+        height: 32px;
+    }
+
+    .ct-venue-results .ct-venue-result-info strong {
+        font-size: 12px;
+    }
+
+    .ct-venue-results .ct-venue-result-info > span {
+        font-size: 10px;
+    }
+}
+
+
+
+
+
+
+
+
