@@ -182,7 +182,7 @@ const DashboardView = {
                     if (!authentication) {
                         console.error("No authentication data found.")
                         this.$router.push("/login");
-                        return;
+                        return false;
                     }
 
                     try {
@@ -223,11 +223,41 @@ const DashboardView = {
                         this.restoreNotifications();
                         this.restoreNotificationHistory();
 
+                        return true;
+
                     } catch (error) {
                         console.error("Error reading authentication data:", error);
 
                         sessionStorage.removeItem("authentication");
                         this.$router.push("/login");
+
+                        return false;
+                    }
+                },
+
+                async fetchJson(url, errorMessage = "Unable to retrieve valid data.") {
+                    const response = await fetch(url, {
+                        cache: "no-store"
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`${errorMessage} (HTTP ${response.status})`);
+                    }
+
+                    // Read as text first so an empty response can be identified.
+                    const responseText = await response.text();
+
+                    if (!responseText.trim()) {
+                        throw new Error("TTMS returned an empty response. Please try again.");
+                    }
+
+                    try {
+                        return JSON.parse(responseText);
+                    } catch (error) {
+                        console.error("Invalid TTMS JSON response:", responseText);
+                        throw new Error(
+                            "TTMS returned invalid or incomplete JSON. Please try again."
+                        );
                     }
                 },
 
@@ -326,17 +356,16 @@ const DashboardView = {
                         const fetchTTMSData = async (parameters) => {
                             const params = new URLSearchParams(parameters);
 
-                            const response = await fetch(
-                                `${this.ajaxurl}?${params.toString()}`
+                            const data = await this.fetchJson(
+                                `${this.ajaxurl}?${params.toString()}`,
+                                "Unable to retrieve data from TTMS."
                             );
 
-                            if (!response.ok) {
-                                throw new Error("Unable to retrieve data from TTMS.");
+                            if (!Array.isArray(data)) {
+                                throw new Error("TTMS returned an unexpected data format.");
                             }
 
-                            const data = await response.json();
-
-                            return Array.isArray(data) ? data : [];
+                            return data;
                         };
 
                         // Find the current semester.
@@ -533,14 +562,10 @@ const DashboardView = {
                     try {
 
                         // Step 1: Retrieve current academic semester
-                        const semesterResponse =
-                            await fetch(`${baseUrl}?entity=sesisemester`);
-
-                        if (!semesterResponse.ok) {
-                            throw new Error("Unable to retrieve academic semester.");
-                        }
-
-                        const semesterData = await semesterResponse.json();
+                        const semesterData = await this.fetchJson(
+                            `${baseUrl}?entity=sesisemester`,
+                            "Unable to retrieve academic semester."
+                        );;
 
                         const semesters = Array.isArray(semesterData)
                             ? semesterData
@@ -592,15 +617,10 @@ const DashboardView = {
                             throw new Error("Unknown user account type.");
                         }
 
-                        const registrationResponse = await fetch(
-                            `${baseUrl}?${registrationParams.toString()}`
+                        const registrations = await this.fetchJson(
+                            `${baseUrl}?${registrationParams.toString()}`,
+                            "Unable to retrieve registered subjects."
                         );
-
-                        if (!registrationResponse.ok) {
-                            throw new Error("Unable to retrieve registered subjects.");
-                        }
-
-                        const registrations = await registrationResponse.json();
 
                         if (!Array.isArray(registrations) ||
                             registrations.length === 0) {
@@ -639,17 +659,17 @@ const DashboardView = {
                                     seksyen: String(subject.seksyen)
                                 });
 
-                                const response = await fetch(
-                                    `${baseUrl}?${params.toString()}`
-                                );
-
-                                if (!response.ok) {
+                                if (!Array.isArray(timetableSlots)) {
                                     throw new Error(
-                                        `Failed to fetch ${subject.kod_subjek}`
+                                        `Invalid timetable response for ${subject.kod_subjek}.`
                                     );
                                 }
 
-                                const timetableSlots = await response.json();
+                                if (!Array.isArray(timetableSlots)) {
+                                    throw new Error(
+                                        `Invalid timetable response for ${subject.kod_subjek}.`
+                                    );
+                                }
 
                                 return (
                                     Array.isArray(timetableSlots)
@@ -737,7 +757,6 @@ const DashboardView = {
                 },
 
 
-
                 // Convert raw TTMS timetable records
                 convertTimetableData(slots) {
 
@@ -805,14 +824,26 @@ const DashboardView = {
             },          
 
             async mounted() {
+                // Initialize the user's authentication information.
+                const initialized = this.initialisePage();
 
-                this.initialisePage();
+                // Stop if the user is not authenticated.
+                if (!initialized) {
+                    return;
+                }
 
+                // Load the appropriate dashboard based on user role.
                 if (this.userRole === "admin") {
+
                     await this.fetchAdminStatistics();
+
                 } else {
+
                     await this.fetchTimetable();
+
+                    // Start notifications only after timetable loading.
                     this.startNotificationMonitoring();
+
                 }
 
             },

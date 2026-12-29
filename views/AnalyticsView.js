@@ -28,7 +28,14 @@ const AnalyticsView = {
                     timetableData: [],
                     loading: true,
                     errorMessage: "",
-                    resizeTimer: null
+                    resizeTimer: null,
+                    adminSessionId: "",
+                    adminCourses: [],
+                    adminVenues: [],
+                    adminVenueSampleLimit: 8,
+                    adminSampledVenueCount: 0,
+                    adminVenueSlots: [],
+                    loadingAdminSample: false
                 };
             },
 
@@ -37,6 +44,10 @@ const AnalyticsView = {
             computed: {
                 isLecturer() {
                     return this.userRole === "lecturer";
+                },
+
+                isAdmin() {
+                    return this.userRole === "admin";
                 },
 
                 selectedSemester() {
@@ -322,6 +333,147 @@ const AnalyticsView = {
                     });
 
                     return conflicts;
+                },
+
+                adminSummaryStats() {
+                    const uniqueCourses = new Set(
+                        this.adminCourses.map(c => c.kod_subjek).filter(Boolean)
+                    );
+                    const totalSections = this.adminCourses.reduce(
+                        (sum, c) => sum + (Number(c.bil_seksyen) || 0), 0
+                    );
+                    const totalStudents = this.adminCourses.reduce(
+                        (sum, c) => sum + (Number(c.bil_pelajar) || 0), 0
+                    );
+                    const totalLecturers = this.adminCourses.reduce(
+                        (sum, c) => sum + (Number(c.bil_pensyarah) || 0), 0
+                    );
+                    return {
+                        courseCount: uniqueCourses.size,
+                        totalSections,
+                        totalStudents,
+                        totalLecturers,
+                        venueCount: this.adminVenues.length
+                    };
+                },
+
+                adminTopLoadCourses() {
+                    return [...this.adminCourses]
+                        .map(c => ({
+                            courseCode: c.kod_subjek || "Unknown",
+                            courseName: c.nama_subjek || c.nama_kursus || c.kod_subjek || "Unknown",
+                            students: Number(c.bil_pelajar) || 0,
+                            sections: Number(c.bil_seksyen) || 0,
+                            lecturers: Number(c.bil_pensyarah) || 0
+                        }))
+                        .sort((a, b) => b.students - a.students || b.sections - a.sections)
+                        .slice(0, 8);
+                },
+
+                adminVenueTypeDistribution() {
+                    const map = {};
+                    this.adminVenues.forEach(v => {
+                        const raw = (v.jenis || "").trim();
+                        const type = (!raw || raw === "-" || raw === "—") ? "Unspecified" : raw;
+                        map[type] = (map[type] || 0) + 1;
+                    });
+                    return Object.entries(map)
+                        .map(([type, count]) => ({ type, count }))
+                        .sort((a, b) => b.count - a.count);
+                },
+
+                adminVenueRanking() {
+                    const map = new Map();
+                    this.adminVenueSlots.forEach(slot => {
+                        const code = slot.venueCode || slot.kod_ruang || "UNKNOWN";
+                        const current = map.get(code) || {
+                            venueCode: code,
+                            venue: slot.venueName || code,
+                            sessions: 0,
+                            hours: 0,
+                            capacity: Number(slot.capacity) || 0
+                        };
+                        current.sessions += 1;
+                        current.hours = Number((current.hours + 1).toFixed(1));
+                        map.set(code, current);
+                    });
+                    return Array.from(map.values()).sort((a, b) =>
+                        b.sessions - a.sessions || b.hours - a.hours
+                    );
+                },
+
+                adminMaxVenueSessions() {
+                    if (!this.adminVenueRanking.length) return 1;
+                    return Math.max(...this.adminVenueRanking.map(v => v.sessions), 1);
+                },
+
+                adminSplitVenueConflicts() {
+                    const days = [
+                        "Sunday", "Monday", "Tuesday",
+                        "Wednesday", "Thursday", "Friday", "Saturday"
+                    ];
+                    const physical = [];
+                    const exam = [];
+                    const groups = new Map();
+
+                    this.adminVenueSlots.forEach(slot => {
+                        const code = String(slot.venueCode || slot.kod_ruang || "UNKNOWN").toUpperCase();
+                        const day = days[Number(slot.hari) - 1];
+                        const hour = Number(slot.masa) + 6;
+                        if (!day || !Number.isFinite(hour)) return;
+
+                        const key = `${code}__${day}`;
+                        const list = groups.get(key) || [];
+                        list.push({
+                            venueCode: code,
+                            venue: slot.venueName || code,
+                            day,
+                            startMins: hour * 60,
+                            endMins: (hour + 1) * 60,
+                            courseCode: slot.subjek?.kod_subjek || slot.kod_perkara || "BOOKING",
+                            section: slot.subjek?.seksyen || ""
+                        });
+                        groups.set(key, list);
+                    });
+
+                    groups.forEach((list, key) => {
+                        for (let i = 0; i < list.length; i++) {
+                            for (let j = i + 1; j < list.length; j++) {
+                                const a = list[i];
+                                const b = list[j];
+                                if (a.courseCode === b.courseCode && a.section === b.section) continue;
+
+                                const overlapStart = Math.max(a.startMins, b.startMins);
+                                const overlapEnd = Math.min(a.endMins, b.endMins);
+                                if (overlapStart < overlapEnd) {
+                                    const fmt = m => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+                                    const item = {
+                                        id: `${key}-${a.courseCode}-${b.courseCode}-${overlapStart}`,
+                                        venue: a.venue,
+                                        day: a.day,
+                                        overlapWindow: `${fmt(overlapStart)} - ${fmt(overlapEnd)}`,
+                                        first: `${a.courseCode}${a.section ? ` (${a.section})` : ""}`,
+                                        second: `${b.courseCode}${b.section ? ` (${b.section})` : ""}`
+                                    };
+                                    if (a.venueCode.includes("MIDTERM") || a.venueCode.includes("EXAM")) {
+                                        exam.push(item);
+                                    } else {
+                                        physical.push(item);
+                                    }
+                                }
+                            }
+                        }
+                    });
+
+                    return { physical, exam };
+                },
+
+                adminPhysicalConflicts() {
+                    return this.adminSplitVenueConflicts.physical;
+                },
+
+                adminExamConflicts() {
+                    return this.adminSplitVenueConflicts.exam;
                 }
             },
 
@@ -344,37 +496,12 @@ const AnalyticsView = {
                     this.errorMessage = "";
 
                     try {
-                        let registrationParams;
-                        if (this.userRole === "student") {
-                            registrationParams = new URLSearchParams({
-                                entity: "pelajar_subjek",
-                                no_matrik: this.loginId
-                            });
-                        } else if (this.userRole === "lecturer") {
-                            if (!this.noPekerja) {
-                                throw new Error("Lecturer staff number is missing. Please log in again.");
-                            }
-                            registrationParams = new URLSearchParams({
-                                entity: "pensyarah_subjek",
-                                no_pekerja: String(this.noPekerja)
-                            });
-                        } else {
-                            throw new Error("Unsupported user account type.");
+                        const semRes = await fetch(`${BASE_URL}?entity=sesisemester`);
+                        if (!semRes.ok) {
+                            throw new Error("Unable to retrieve academic semesters from TTMS.");
                         }
 
-                        const [regRes, semRes] = await Promise.all([
-                            fetch(`${BASE_URL}?${registrationParams.toString()}`),
-                            fetch(`${BASE_URL}?entity=sesisemester`)
-                        ]);
-
-                        if (!regRes.ok || !semRes.ok) {
-                            throw new Error("Unable to retrieve subjects or academic semesters from TTMS.");
-                        }
-
-                        const regData = await regRes.json();
                         const semData = await semRes.json();
-
-                        this.registrations = Array.isArray(regData) ? regData : [];
                         const rawSems = Array.isArray(semData) ? semData : [semData];
 
                         this.semesters = rawSems
@@ -387,6 +514,9 @@ const AnalyticsView = {
 
                         if (!this.semesters.length) {
                             this.timetableData = [];
+                            this.adminCourses = [];
+                            this.adminVenues = [];
+                            this.adminVenueSlots = [];
                             return;
                         }
 
@@ -399,7 +529,37 @@ const AnalyticsView = {
                         ) || this.semesters[0];
 
                         this.selectedSemesterKey = activeSem.key;
-                        await this.loadSemesterTimetable(activeSem.sesi, activeSem.semester);
+
+                        if (this.userRole === "admin") {
+                            await this.loadAdminAnalytics(activeSem.sesi, activeSem.semester);
+                        } else if (this.userRole === "student" || this.userRole === "lecturer") {
+                            let registrationParams;
+                            if (this.userRole === "student") {
+                                registrationParams = new URLSearchParams({
+                                    entity: "pelajar_subjek",
+                                    no_matrik: this.loginId
+                                });
+                            } else {
+                                if (!this.noPekerja) {
+                                    throw new Error("Lecturer staff number is missing. Please log in again.");
+                                }
+                                registrationParams = new URLSearchParams({
+                                    entity: "pensyarah_subjek",
+                                    no_pekerja: String(this.noPekerja)
+                                });
+                            }
+
+                            const regRes = await fetch(`${BASE_URL}?${registrationParams.toString()}`);
+                            if (!regRes.ok) {
+                                throw new Error("Unable to retrieve subjects from TTMS.");
+                            }
+
+                            const regData = await regRes.json();
+                            this.registrations = Array.isArray(regData) ? regData : [];
+                            await this.loadSemesterTimetable(activeSem.sesi, activeSem.semester);
+                        } else {
+                            throw new Error("Unsupported user account type.");
+                        }
                     } catch (error) {
                         console.error(error);
                         this.errorMessage = error.message || "Unable to retrieve timetable.";
@@ -418,10 +578,17 @@ const AnalyticsView = {
                     this.errorMessage = "";
 
                     try {
-                        await this.loadSemesterTimetable(
-                            this.selectedSemester.sesi,
-                            this.selectedSemester.semester
-                        );
+                        if (this.isAdmin) {
+                            await this.loadAdminAnalytics(
+                                this.selectedSemester.sesi,
+                                this.selectedSemester.semester
+                            );
+                        } else {
+                            await this.loadSemesterTimetable(
+                                this.selectedSemester.sesi,
+                                this.selectedSemester.semester
+                            );
+                        }
                     } catch (error) {
                         console.error(error);
                         this.errorMessage = error.message || "Failed to load selected semester.";
@@ -493,6 +660,80 @@ const AnalyticsView = {
                     this.timetableData = this.convertTimetableData(allSlots);
                 },
 
+                async loadAdminAnalytics(sesi, semester, sampleLimit = this.adminVenueSampleLimit) {
+                    const courseParams = new URLSearchParams({
+                        entity: "subjek",
+                        sesi,
+                        semester: String(semester)
+                    });
+                    const venueParams = new URLSearchParams({
+                        entity: "ruang",
+                        kod_fakulti: "FSKSM"
+                    });
+
+                    const [courseRes, venueRes] = await Promise.all([
+                        fetch(`${BASE_URL}?${courseParams.toString()}`),
+                        fetch(`${BASE_URL}?${venueParams.toString()}`)
+                    ]);
+
+                    if (!courseRes.ok || !venueRes.ok) {
+                        throw new Error("Unable to retrieve faculty courses or venues from TTMS.");
+                    }
+
+                    const [courseData, venueData] = await Promise.all([
+                        courseRes.json(),
+                        venueRes.json()
+                    ]);
+
+                    this.adminCourses = Array.isArray(courseData) ? courseData : [];
+                    this.adminVenues = (Array.isArray(venueData) ? venueData : []).filter(v => v && v.kod_ruang);
+
+                    await this.sampleAdminVenueSchedules(sesi, semester, sampleLimit);
+                },
+
+                async sampleAdminVenueSchedules(sesi, semester, sampleLimit = this.adminVenueSampleLimit) {
+                    const targetVenues = this.adminVenues.slice(0, sampleLimit);
+                    this.adminSampledVenueCount = targetVenues.length;
+
+                    if (!targetVenues.length) {
+                        this.adminVenueSlots = [];
+                        return;
+                    }
+
+                    this.loadingAdminSample = true;
+                    try {
+                        const requests = targetVenues.map(async venue => {
+                            const params = new URLSearchParams({
+                                entity: "jadual_ruang",
+                                sesi,
+                                semester: String(semester),
+                                kod_ruang: venue.kod_ruang
+                            });
+                            const res = await fetch(`${BASE_URL}?${params.toString()}`);
+                            if (!res.ok) {
+                                throw new Error(`Failed venue schedule for ${venue.kod_ruang}`);
+                            }
+                            const rows = await res.json();
+                            const list = Array.isArray(rows) ? rows : [];
+                            return list.map(slot => ({
+                                ...slot,
+                                venueCode: venue.kod_ruang,
+                                venueName: venue.nama_ruang_singkatan || venue.nama_ruang || venue.kod_ruang,
+                                capacity: Number(venue.kapasiti) || 0
+                            }));
+                        });
+
+                        const results = await Promise.allSettled(requests);
+                        const merged = [];
+                        results.forEach(r => {
+                            if (r.status === "fulfilled") merged.push(...r.value);
+                        });
+                        this.adminVenueSlots = merged;
+                    } finally {
+                        this.loadingAdminSample = false;
+                    }
+                },
+
                 convertTimetableData(slots) {
                     const days = [
                         "Sunday", "Monday", "Tuesday",
@@ -526,6 +767,11 @@ const AnalyticsView = {
                 },
 
                 drawAllCharts() {
+                    if (this.isAdmin) {
+                        this.drawAdminCharts();
+                        return;
+                    }
+
                     const dayEl = document.getElementById("classesByDayChart");
                     const hoursEl = document.getElementById("classHoursChart");
                     const timeEl = document.getElementById("classTimeChart");
@@ -602,6 +848,50 @@ const AnalyticsView = {
                     });
                 },
 
+                drawAdminCharts() {
+                    const loadEl = document.getElementById("adminCourseLoadChart");
+                    const typeEl = document.getElementById("adminVenueTypeChart");
+                    const hoursEl = document.getElementById("adminVenueHoursChart");
+
+                    if (!loadEl || !typeEl || !hoursEl) return;
+
+                    const loadData = new google.visualization.DataTable();
+                    loadData.addColumn("string", "Course");
+                    loadData.addColumn("number", "Students");
+                    loadData.addRows(this.adminTopLoadCourses.map(item => [item.courseCode, item.students]));
+                    new google.visualization.BarChart(loadEl).draw(loadData, {
+                        legend: { position: "none" },
+                        hAxis: { minValue: 0, title: "Enrolled Students" },
+                        colors: ["#7d4848"],
+                        height: 280
+                    });
+
+                    const typeData = new google.visualization.DataTable();
+                    typeData.addColumn("string", "Type");
+                    typeData.addColumn("number", "Venues");
+                    typeData.addRows(this.adminVenueTypeDistribution.map(item => [item.type, item.count]));
+                    new google.visualization.PieChart(typeEl).draw(typeData, {
+                        pieHole: 0.45,
+                        height: 280,
+                        chartArea: { left: 12, top: 16, width: "62%", height: "80%" },
+                        legend: { position: "right", alignment: "center" },
+                        pieSliceText: "percentage"
+                    });
+
+                    const hoursData = new google.visualization.DataTable();
+                    hoursData.addColumn("string", "Venue");
+                    hoursData.addColumn("number", "Sampled Hours");
+                    hoursData.addRows(
+                        this.adminVenueRanking.slice(0, 8).map(item => [item.venue, item.hours])
+                    );
+                    new google.visualization.ColumnChart(hoursEl).draw(hoursData, {
+                        legend: { position: "none" },
+                        vAxis: { minValue: 0, title: "Hours" },
+                        colors: ["#985b5b"],
+                        height: 280
+                    });
+                },
+
                 renderCharts() {
                     if (googleChartsReady) {
                         this.drawAllCharts();
@@ -629,6 +919,7 @@ const AnalyticsView = {
                     const userData = JSON.parse(authentication);
                     this.loginId = userData.loginId;
                     this.sessionId = userData.sessionId;
+                    this.adminSessionId = userData.adminSessionId || "";
                     this.fullname = userData.fullname;
                     this.noPekerja = userData.noPekerja;
                     this.userGroup = userData.userGroup;
@@ -637,7 +928,9 @@ const AnalyticsView = {
                             ? "student"
                             : this.userGroup === "Pensyarah"
                                 ? "lecturer"
-                                : "unknown");
+                                : this.userGroup === "Administrator"
+                                    ? "admin"
+                                    : "unknown");
 
                     await this.initAnalytics();
                 } catch (error) {
@@ -686,6 +979,7 @@ AnalyticsView.template = `Shared Navigation Header
 </div>
 <!-- Main Content -->
 <div v-else="">
+<template v-if="!isAdmin">
 <!-- Workload Highlights (US0013 / US0014 Summary) -->
 <section class="workload-summary-grid">
 <div class="workload-stat-card">
@@ -838,6 +1132,114 @@ AnalyticsView.template = `Shared Navigation Header
 </div>
 </div>
 </div>
+</template>
+
+<!-- Admin Analytics -->
+<template v-else>
+    <section class="workload-summary-grid">
+        <div class="workload-stat-card">
+            <p class="workload-stat-label">Faculty Courses</p>
+            <p class="workload-stat-value">{{ adminSummaryStats.courseCount }}</p>
+            <p class="workload-stat-sub">Across {{ adminSummaryStats.totalSections }} section(s)</p>
+        </div>
+        <div class="workload-stat-card">
+            <p class="workload-stat-label">Total Student Load</p>
+            <p class="workload-stat-value">{{ adminSummaryStats.totalStudents }}</p>
+            <p class="workload-stat-sub">Sum of course enrolment figures</p>
+        </div>
+        <div class="workload-stat-card">
+            <p class="workload-stat-label">FSKSM Venues</p>
+            <p class="workload-stat-value">{{ adminSummaryStats.venueCount }}</p>
+            <p class="workload-stat-sub">Sampled {{ adminSampledVenueCount }} venue(s) for slots</p>
+        </div>
+    </section>
+
+    <div class="analytics-section">
+        <h2>Faculty Distribution & Workload</h2>
+        <div class="analytics-grid">
+            <div class="analytics-card">
+                <h3>Top Courses by Student Load</h3>
+                <p class="card-description">Registration-based scale (not per-session hours).</p>
+                <div class="chart-container">
+                    <div id="adminCourseLoadChart" style="width: 100%; height: 100%;"></div>
+                </div>
+            </div>
+            <div class="analytics-card">
+                <h3>Venue Type Distribution</h3>
+                <p class="card-description">Breakdown of FSKSM rooms by jenis.</p>
+                <div class="chart-container">
+                    <div id="adminVenueTypeChart" style="width: 100%; height: 100%;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="analytics-section">
+        <h2>Sampled Venue Utilisation</h2>
+        <div class="analytics-card full-width">
+            <h3>Sampled Slot Hours Chart</h3>
+            <div class="chart-container">
+                <div id="adminVenueHoursChart" style="width: 100%; height: 100%;"></div>
+            </div>
+            <div style="margin-top: 12px; display: flex; gap: 8px; align-items: center;">
+                <button
+                    :disabled="loadingAdminSample || !selectedSemester"
+                    @click="sampleAdminVenueSchedules(selectedSemester.sesi, selectedSemester.semester, Math.min(adminVenues.length, adminVenueSampleLimit + 8))"
+                    class="w3-button w3-small w3-border"
+                    type="button"
+                >
+                    {{ loadingAdminSample ? "Sampling..." : "Sample +8 More Venues" }}
+                </button>
+                <span class="card-description">
+                    Showing {{ adminSampledVenueCount }} / {{ adminSummaryStats.venueCount }} venues
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <div class="analytics-section">
+        <h2>Physical Venue Conflicts (US0015)</h2>
+        <div class="analytics-card full-width">
+            <div class="conflict-status-ok" v-if="adminPhysicalConflicts.length === 0">
+                <i class="fa fa-check-circle"></i>
+                No physical room overlaps detected among the {{ adminSampledVenueCount }} sampled venue(s).
+            </div>
+            <div class="conflict-list" v-else>
+                <div :key="item.id" class="conflict-item" v-for="item in adminPhysicalConflicts">
+                    <div class="conflict-item-day">
+                        {{ item.venue }} · {{ item.day }} · Overlap {{ item.overlapWindow }}
+                    </div>
+                    <div>{{ item.first }} overlaps with {{ item.second }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="analytics-section">
+        <h2>Exam / Virtual Pool Overlaps (Reference Only)</h2>
+        <div class="analytics-card full-width">
+            <p class="card-description">
+                Shared exam slots such as MIDTERM intentionally group multiple tests into the same window.
+            </p>
+            <div class="conflict-status-ok" v-if="adminExamConflicts.length === 0">
+                <i class="fa fa-check-circle"></i>
+                No exam pool overlaps detected in the current sample.
+            </div>
+            <div class="conflict-list" v-else>
+                <div :key="item.id" class="conflict-item" v-for="item in adminExamConflicts.slice(0, 10)">
+                    <div class="conflict-item-day">
+                        {{ item.venue }} · {{ item.day }} · Overlap {{ item.overlapWindow }}
+                    </div>
+                    <div>{{ item.first }} overlaps with {{ item.second }}</div>
+                </div>
+                <p class="card-description" v-if="adminExamConflicts.length > 10" style="margin-top: 8px;">
+                    Showing first 10 of {{ adminExamConflicts.length }} exam pool overlaps.
+                </p>
+            </div>
+        </div>
+    </div>
+</template>
+
 </div>
 </main>
 `;
