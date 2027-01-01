@@ -35,7 +35,11 @@ const AnalyticsView = {
                     adminVenueSampleLimit: 8,
                     adminSampledVenueCount: 0,
                     adminVenueSlots: [],
-                    loadingAdminSample: false
+                    loadingAdminSample: false,
+                    hideLikelyMassLecture: true,
+                    conflictVenueFilter: "ALL",
+                    conflictDayFilter: "ALL",
+                    showAllPhysicalConflicts: false
                 };
             },
 
@@ -412,8 +416,8 @@ const AnalyticsView = {
                         "Sunday", "Monday", "Tuesday",
                         "Wednesday", "Thursday", "Friday", "Saturday"
                     ];
-                    const physical = [];
-                    const exam = [];
+                    const physicalRaw = [];
+                    const examRaw = [];
                     const groups = new Map();
 
                     this.adminVenueSlots.forEach(slot => {
@@ -431,12 +435,16 @@ const AnalyticsView = {
                             startMins: hour * 60,
                             endMins: (hour + 1) * 60,
                             courseCode: slot.subjek?.kod_subjek || slot.kod_perkara || "BOOKING",
-                            section: slot.subjek?.seksyen || ""
+                            section: String(slot.subjek?.seksyen || "")
                         });
                         groups.set(key, list);
                     });
 
+                    const fmt = m => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+
                     groups.forEach((list, key) => {
+                        const pairMap = new Map();
+
                         for (let i = 0; i < list.length; i++) {
                             for (let j = i + 1; j < list.length; j++) {
                                 const a = list[i];
@@ -445,27 +453,65 @@ const AnalyticsView = {
 
                                 const overlapStart = Math.max(a.startMins, b.startMins);
                                 const overlapEnd = Math.min(a.endMins, b.endMins);
-                                if (overlapStart < overlapEnd) {
-                                    const fmt = m => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
-                                    const item = {
-                                        id: `${key}-${a.courseCode}-${b.courseCode}-${overlapStart}`,
-                                        venue: a.venue,
-                                        day: a.day,
-                                        overlapWindow: `${fmt(overlapStart)} - ${fmt(overlapEnd)}`,
-                                        first: `${a.courseCode}${a.section ? ` (${a.section})` : ""}`,
-                                        second: `${b.courseCode}${b.section ? ` (${b.section})` : ""}`
-                                    };
-                                    if (a.venueCode.includes("MIDTERM") || a.venueCode.includes("EXAM")) {
-                                        exam.push(item);
-                                    } else {
-                                        physical.push(item);
-                                    }
-                                }
+                                if (overlapStart >= overlapEnd) continue;
+
+                                const pair = [
+                                    `${a.courseCode}${a.section ? ` (${a.section})` : ""}`,
+                                    `${b.courseCode}${b.section ? ` (${b.section})` : ""}`
+                                ].sort();
+
+                                const isSameCourse = a.courseCode !== "BOOKING" && a.courseCode === b.courseCode;
+                                const pairKey = `${key}__${pair[0]}__${pair[1]}`;
+                                const intervals = pairMap.get(pairKey) || [];
+                                intervals.push({
+                                    startMins: overlapStart,
+                                    endMins: overlapEnd,
+                                    venueCode: a.venueCode,
+                                    venue: a.venue,
+                                    day: a.day,
+                                    first: pair[0],
+                                    second: pair[1],
+                                    possibleMassLecture: isSameCourse
+                                });
+                                pairMap.set(pairKey, intervals);
                             }
                         }
+
+                        pairMap.forEach((intervals, pairKey) => {
+                            intervals.sort((x, y) => x.startMins - y.startMins || x.endMins - y.endMins);
+                            const merged = [];
+                            intervals.forEach(cur => {
+                                const prev = merged[merged.length - 1];
+                                if (prev && cur.startMins <= prev.endMins) {
+                                    prev.endMins = Math.max(prev.endMins, cur.endMins);
+                                } else {
+                                    merged.push({ ...cur });
+                                }
+                            });
+
+                            merged.forEach(m => {
+                                const item = {
+                                    id: `${pairKey}-${m.startMins}-${m.endMins}`,
+                                    venueCode: m.venueCode,
+                                    venue: m.venue,
+                                    day: m.day,
+                                    startMins: m.startMins,
+                                    endMins: m.endMins,
+                                    overlapWindow: `${fmt(m.startMins)} - ${fmt(m.endMins)}`,
+                                    first: m.first,
+                                    second: m.second,
+                                    possibleMassLecture: m.possibleMassLecture
+                                };
+                                if (m.venueCode.includes("MIDTERM") || m.venueCode.includes("EXAM")) {
+                                    examRaw.push(item);
+                                } else {
+                                    physicalRaw.push(item);
+                                }
+                            });
+                        });
                     });
 
-                    return { physical, exam };
+                    return { physical: physicalRaw, exam: examRaw };
                 },
 
                 adminPhysicalConflicts() {
@@ -474,6 +520,48 @@ const AnalyticsView = {
 
                 adminExamConflicts() {
                     return this.adminSplitVenueConflicts.exam;
+                },
+
+                adminMassLectureConflictCount() {
+                    return this.adminPhysicalConflicts.filter(c => c.possibleMassLecture).length;
+                },
+
+                adminConflictVenueOptions() {
+                    return [...new Set(this.adminPhysicalConflicts.map(c => c.venue))].sort();
+                },
+
+                filteredPhysicalConflicts() {
+                    return this.adminPhysicalConflicts.filter(item => {
+                        if (this.hideLikelyMassLecture && item.possibleMassLecture) return false;
+                        if (this.conflictVenueFilter !== "ALL" && item.venue !== this.conflictVenueFilter) return false;
+                        if (this.conflictDayFilter !== "ALL" && item.day !== this.conflictDayFilter) return false;
+                        return true;
+                    });
+                },
+
+                visiblePhysicalConflicts() {
+                    if (this.showAllPhysicalConflicts) return this.filteredPhysicalConflicts;
+                    return this.filteredPhysicalConflicts.slice(0, 8);
+                },
+
+                analysisCatalog() {
+                    if (this.isAdmin) {
+                        return [
+                            { key: "US0010", title: "Course & Enrolment Overview", scope: "Faculty-wide (subjek)" },
+                            { key: "US0011", title: "Venue Type Distribution", scope: "FSKSM rooms (ruang)" },
+                            { key: "US0012", title: "Sampled Venue Utilisation", scope: "Sampled slots (jadual_ruang)" },
+                            { key: "US0013-14", title: "Top Student Load Ranking", scope: "Registration scale" },
+                            { key: "US0015", title: "Venue & Exam Overlap Check", scope: "Sampled room-day windows" }
+                        ];
+                    }
+
+                    return [
+                        { key: "US0010", title: "Daily Session & Time Distribution", scope: "Day / Morning-Afternoon-Evening" },
+                        { key: "US0011", title: "Course & Venue Frequency", scope: "Sessions per course & room" },
+                        { key: "US0012", title: "Venue Usage Ranking", scope: "Merged sessions & hours" },
+                        { key: "US0013-14", title: "Weekly Workload Summary", scope: "Total hrs, busiest day, heaviest course" },
+                        { key: "US0015", title: "Personal Schedule Overlap Check", scope: "Same-day time conflicts" }
+                    ];
                 }
             },
 
@@ -945,20 +1033,23 @@ const AnalyticsView = {
                 clearTimeout(this.resizeTimer);
             }
         };
-AnalyticsView.template = `Shared Navigation Header 
-
+AnalyticsView.template = `
 <main class="analytics-page">
 <!-- Page Heading & Semester Filter -->
 <div class="analytics-header">
 <h1>
-                {{ isLecturer ? "Teaching Workload &amp; Timetable Analytics" : "Timetable &amp; Workload Analytics" }}
+                {{ isAdmin
+                    ? "Faculty Timetable & Venue Analytics"
+                    : (isLecturer ? "Teaching Workload & Timetable Analytics" : "Timetable & Workload Analytics") }}
             </h1>
 <p>
-                {{ isLecturer
-                    ? "Analyse your teaching schedule, course workload hours, and venue distribution."
-                    : "Analyse your class schedule, course workload hours, and timetable distribution." }}
+                {{ isAdmin
+                    ? "Overview of faculty course enrolment, venue types, sampled utilisation, and overlap checks."
+                    : (isLecturer
+                        ? "Analyse your teaching schedule, course workload hours, and venue distribution."
+                        : "Analyse your class schedule, course workload hours, and timetable distribution.") }}
             </p>
-<div class="semester-selector-bar" v-if="semesters.length &gt; 0">
+<div class="semester-selector-bar" v-if="semesters.length > 0">
 <label for="semesterSelect">
 <i class="fa fa-calendar"></i> Session / Semester:
                 </label>
@@ -967,6 +1058,11 @@ AnalyticsView.template = `Shared Navigation Header
                         {{ sem.sesi }} - Sem {{ sem.semester }}
                     </option>
 </select>
+</div>
+<div class="analysis-types-bar" style="margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px;">
+<span class="w3-tag w3-small w3-round w3-light-grey w3-border" :key="item.key" :title="item.scope" v-for="item in analysisCatalog">
+<strong>{{ item.title }}</strong> · {{ item.scope }}
+                </span>
 </div>
 </div>
 <!-- Loading -->
@@ -1032,7 +1128,7 @@ AnalyticsView.template = `Shared Navigation Header
 </div>
 <!-- Row 2: Class Time & Course Workload -->
 <div class="analytics-section">
-<h2>Time &amp; Workload Analysis</h2>
+<h2>Time & Workload Analysis</h2>
 <div class="analytics-grid">
 <div class="analytics-card">
 <h3>Class Time Distribution</h3>
@@ -1056,7 +1152,7 @@ AnalyticsView.template = `Shared Navigation Header
 </div>
 <!-- Row 3: Venue and Course Session Distribution -->
 <div class="analytics-section">
-<h2>Venue &amp; Course Distribution</h2>
+<h2>Venue & Course Distribution</h2>
 <div class="analytics-grid">
 <div class="analytics-card">
 <h3>Venue Distribution</h3>
@@ -1135,109 +1231,142 @@ AnalyticsView.template = `Shared Navigation Header
 </template>
 
 <!-- Admin Analytics -->
-<template v-else>
-    <section class="workload-summary-grid">
-        <div class="workload-stat-card">
-            <p class="workload-stat-label">Faculty Courses</p>
-            <p class="workload-stat-value">{{ adminSummaryStats.courseCount }}</p>
-            <p class="workload-stat-sub">Across {{ adminSummaryStats.totalSections }} section(s)</p>
-        </div>
-        <div class="workload-stat-card">
-            <p class="workload-stat-label">Total Student Load</p>
-            <p class="workload-stat-value">{{ adminSummaryStats.totalStudents }}</p>
-            <p class="workload-stat-sub">Sum of course enrolment figures</p>
-        </div>
-        <div class="workload-stat-card">
-            <p class="workload-stat-label">FSKSM Venues</p>
-            <p class="workload-stat-value">{{ adminSummaryStats.venueCount }}</p>
-            <p class="workload-stat-sub">Sampled {{ adminSampledVenueCount }} venue(s) for slots</p>
-        </div>
-    </section>
+<template v-else="">
+<section class="workload-summary-grid">
+<div class="workload-stat-card">
+<p class="workload-stat-label">Faculty Courses</p>
+<p class="workload-stat-value">{{ adminSummaryStats.courseCount }}</p>
+<p class="workload-stat-sub">Across {{ adminSummaryStats.totalSections }} section(s)</p>
+</div>
+<div class="workload-stat-card">
+<p class="workload-stat-label">Total Student Load</p>
+<p class="workload-stat-value">{{ adminSummaryStats.totalStudents }}</p>
+<p class="workload-stat-sub">Sum of course enrolment figures</p>
+</div>
+<div class="workload-stat-card">
+<p class="workload-stat-label">FSKSM Venues</p>
+<p class="workload-stat-value">{{ adminSummaryStats.venueCount }}</p>
+<p class="workload-stat-sub">Sampled {{ adminSampledVenueCount }} venue(s) for slots</p>
+</div>
+</section>
 
-    <div class="analytics-section">
-        <h2>Faculty Distribution & Workload</h2>
-        <div class="analytics-grid">
-            <div class="analytics-card">
-                <h3>Top Courses by Student Load</h3>
-                <p class="card-description">Registration-based scale (not per-session hours).</p>
-                <div class="chart-container">
-                    <div id="adminCourseLoadChart" style="width: 100%; height: 100%;"></div>
-                </div>
-            </div>
-            <div class="analytics-card">
-                <h3>Venue Type Distribution</h3>
-                <p class="card-description">Breakdown of FSKSM rooms by jenis.</p>
-                <div class="chart-container">
-                    <div id="adminVenueTypeChart" style="width: 100%; height: 100%;"></div>
-                </div>
-            </div>
-        </div>
-    </div>
+<div class="analytics-section">
+<h2>Faculty Distribution & Workload</h2>
+<div class="analytics-grid">
+<div class="analytics-card">
+<h3>Top Courses by Student Load</h3>
+<p class="card-description">Registration-based scale (not per-session hours).</p>
+<div class="chart-container">
+<div id="adminCourseLoadChart" style="width: 100%; height: 100%;"></div>
+</div>
+</div>
+<div class="analytics-card">
+<h3>Venue Type Distribution</h3>
+<p class="card-description">Breakdown of FSKSM rooms by jenis.</p>
+<div class="chart-container">
+<div id="adminVenueTypeChart" style="width: 100%; height: 100%;"></div>
+</div>
+</div>
+</div>
+</div>
 
-    <div class="analytics-section">
-        <h2>Sampled Venue Utilisation</h2>
-        <div class="analytics-card full-width">
-            <h3>Sampled Slot Hours Chart</h3>
-            <div class="chart-container">
-                <div id="adminVenueHoursChart" style="width: 100%; height: 100%;"></div>
-            </div>
-            <div style="margin-top: 12px; display: flex; gap: 8px; align-items: center;">
-                <button
-                    :disabled="loadingAdminSample || !selectedSemester"
-                    @click="sampleAdminVenueSchedules(selectedSemester.sesi, selectedSemester.semester, Math.min(adminVenues.length, adminVenueSampleLimit + 8))"
-                    class="w3-button w3-small w3-border"
-                    type="button"
-                >
+<div class="analytics-section">
+<h2>Sampled Venue Utilisation</h2>
+<div class="analytics-card full-width">
+<h3>Sampled Slot Hours Chart</h3>
+<div class="chart-container">
+<div id="adminVenueHoursChart" style="width: 100%; height: 100%;"></div>
+</div>
+<div style="margin-top: 12px; display: flex; gap: 8px; align-items: center;">
+<button :disabled="loadingAdminSample || !selectedSemester" @click="sampleAdminVenueSchedules(selectedSemester.sesi, selectedSemester.semester, Math.min(adminVenues.length, adminVenueSampleLimit + 8))" class="w3-button w3-small w3-border" type="button">
                     {{ loadingAdminSample ? "Sampling..." : "Sample +8 More Venues" }}
                 </button>
-                <span class="card-description">
+<span class="card-description">
                     Showing {{ adminSampledVenueCount }} / {{ adminSummaryStats.venueCount }} venues
                 </span>
-            </div>
-        </div>
-    </div>
+</div>
+</div>
+</div>
 
-    <div class="analytics-section">
-        <h2>Physical Venue Conflicts (US0015)</h2>
-        <div class="analytics-card full-width">
-            <div class="conflict-status-ok" v-if="adminPhysicalConflicts.length === 0">
-                <i class="fa fa-check-circle"></i>
-                No physical room overlaps detected among the {{ adminSampledVenueCount }} sampled venue(s).
-            </div>
-            <div class="conflict-list" v-else>
-                <div :key="item.id" class="conflict-item" v-for="item in adminPhysicalConflicts">
-                    <div class="conflict-item-day">
-                        {{ item.venue }} · {{ item.day }} · Overlap {{ item.overlapWindow }}
-                    </div>
-                    <div>{{ item.first }} overlaps with {{ item.second }}</div>
+<div class="analytics-section">
+<h2>Physical Venue Conflicts</h2>
+<div class="analytics-card full-width">
+<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+<div class="card-description" style="margin: 0;">
+                    Showing <strong>{{ visiblePhysicalConflicts.length }}</strong> of
+                    <strong>{{ filteredPhysicalConflicts.length }}</strong> filtered
+                    (total raw: {{ adminPhysicalConflicts.length }}, likely mass lectures: {{ adminMassLectureConflictCount }})
                 </div>
-            </div>
-        </div>
-    </div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+<label style="font-size: 13px; display: inline-flex; align-items: center; gap: 4px;">
+<input type="checkbox" v-model="hideLikelyMassLecture"/>
+                        Hide likely mass lectures
+                    </label>
+<select class="semester-select" style="padding: 4px 8px;" v-model="conflictVenueFilter">
+<option value="ALL">All Venues</option>
+<option :key="v" :value="v" v-for="v in adminConflictVenueOptions">{{ v }}</option>
+</select>
+<select class="semester-select" style="padding: 4px 8px;" v-model="conflictDayFilter">
+<option value="ALL">All Days</option>
+<option value="Monday">Monday</option>
+<option value="Tuesday">Tuesday</option>
+<option value="Wednesday">Wednesday</option>
+<option value="Thursday">Thursday</option>
+<option value="Friday">Friday</option>
+<option value="Saturday">Saturday</option>
+<option value="Sunday">Sunday</option>
+</select>
+</div>
+</div>
 
-    <div class="analytics-section">
-        <h2>Exam / Virtual Pool Overlaps (Reference Only)</h2>
-        <div class="analytics-card full-width">
-            <p class="card-description">
+<div class="conflict-status-ok" v-if="filteredPhysicalConflicts.length === 0">
+<i class="fa fa-check-circle"></i>
+                No physical room overlaps match the current filter among {{ adminSampledVenueCount }} sampled venue(s).
+            </div>
+
+<template v-else="">
+<div :style="showAllPhysicalConflicts ? 'max-height: 420px; overflow-y: auto;' : ''" class="conflict-list">
+<div :key="item.id" class="conflict-item" v-for="item in visiblePhysicalConflicts">
+<div class="conflict-item-day">
+                            {{ item.venue }} · {{ item.day }} · Overlap {{ item.overlapWindow }}
+                            <span style="margin-left: 6px; font-size: 11px;" v-if="item.possibleMassLecture">[Same Course / Mass Lecture?]</span>
+</div>
+<div>{{ item.first }} overlaps with {{ item.second }}</div>
+</div>
+</div>
+
+<div style="margin-top: 10px;" v-if="filteredPhysicalConflicts.length > 8">
+<button @click="showAllPhysicalConflicts = !showAllPhysicalConflicts" class="w3-button w3-small w3-border" type="button">
+                        {{ showAllPhysicalConflicts ? "Collapse to Top 8" : ("Show All (" + filteredPhysicalConflicts.length + ")") }}
+                    </button>
+</div>
+</template>
+</div>
+</div>
+
+<div class="analytics-section">
+<h2>Exam / Virtual Pool Overlaps</h2>
+<div class="analytics-card full-width">
+<p class="card-description">
                 Shared exam slots such as MIDTERM intentionally group multiple tests into the same window.
             </p>
-            <div class="conflict-status-ok" v-if="adminExamConflicts.length === 0">
-                <i class="fa fa-check-circle"></i>
+<div class="conflict-status-ok" v-if="adminExamConflicts.length === 0">
+<i class="fa fa-check-circle"></i>
                 No exam pool overlaps detected in the current sample.
             </div>
-            <div class="conflict-list" v-else>
-                <div :key="item.id" class="conflict-item" v-for="item in adminExamConflicts.slice(0, 10)">
-                    <div class="conflict-item-day">
+<div class="conflict-list" v-else="">
+<div :key="item.id" class="conflict-item" v-for="item in adminExamConflicts.slice(0, 10)">
+<div class="conflict-item-day">
                         {{ item.venue }} · {{ item.day }} · Overlap {{ item.overlapWindow }}
                     </div>
-                    <div>{{ item.first }} overlaps with {{ item.second }}</div>
-                </div>
-                <p class="card-description" v-if="adminExamConflicts.length > 10" style="margin-top: 8px;">
-                    Showing first 10 of {{ adminExamConflicts.length }} exam pool overlaps.
-                </p>
-            </div>
-        </div>
-    </div>
+<div>{{ item.first }} overlaps with {{ item.second }}</div>
+</div>
+<p class="card-description" style="margin-top: 8px;" v-if="adminExamConflicts.length > 10">
+                Showing first 10 of {{ adminExamConflicts.length }} exam pool overlaps.
+            </p>
+</div>
+</div>
+</div>
 </template>
 
 </div>

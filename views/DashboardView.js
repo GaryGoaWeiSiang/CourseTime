@@ -355,17 +355,33 @@ const DashboardView = {
                         // Helper function to retrieve TTMS JSON data.
                         const fetchTTMSData = async (parameters) => {
                             const params = new URLSearchParams(parameters);
+                            const entity = parameters.entity;
 
-                            const data = await this.fetchJson(
-                                `${this.ajaxurl}?${params.toString()}`,
-                                "Unable to retrieve data from TTMS."
-                            );
+                            try {
+                                console.log(`Fetching TTMS entity: ${entity}`);
 
-                            if (!Array.isArray(data)) {
-                                throw new Error("TTMS returned an unexpected data format.");
+                                const data = await this.fetchJson(
+                                    `${this.ajaxurl}?${params.toString()}`,
+                                    `Unable to retrieve ${entity} data from TTMS.`
+                                );
+
+                                if (!Array.isArray(data)) {
+                                    throw new Error(
+                                        `TTMS returned an unexpected data format for ${entity}.`
+                                    );
+                                }
+
+                                console.log(`Successfully retrieved ${entity}:`, data.length);
+
+                                return data;
+
+                            } catch (error) {
+                                console.error(`TTMS request failed for entity: ${entity}`, {
+                                    message: error.message
+                                });
+
+                                throw error;
                             }
-
-                            return data;
                         };
 
                         // Find the current semester.
